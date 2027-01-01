@@ -49,7 +49,7 @@ const base = [
   '    location /orders {', '        proxy_pass http://127.0.0.1:3000;', '    }', '}'];
 const conf = add => [...base.slice(0, 4), ...(add.length ? ['', ...add.map(l => '+' + l)] : []), ...base.slice(4)];
 
-window.TOPIC = {
+(window.TOPICS ??= {})['default-error-page'] = {
   title: 'หน้า error ตั้งต้นของ nginx',
   foot: 'ร้านค้าและโดเมนในหน้านี้เป็นเรื่องสมมติ ผลลัพธ์จำลองจาก nginx 1.24.0 บน Ubuntu เครื่องของคุณอาจต่างไปตามรุ่นและ config เดิม',
   // ขั้นตอนบนเครื่องจริง: [คำอธิบาย, คำสั่งให้คัดลอก]
