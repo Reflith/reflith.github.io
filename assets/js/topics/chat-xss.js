@@ -74,7 +74,7 @@ const chat = (msg, extra = '') => page(`<div class="m a">สวัสดีค�
   respond,
   checks: get => [{name: 'โค้ดไม่ทำงาน', ok: !get('/attack').runs}],
   compare: {title: 'HTML ที่ไปถึงหน้าจอพนักงาน', text: id => `<p>${respond(id, '/attack').out}</p>\n<p>${respond(id, '/bold').out}</p>`},
-  leaks: /&lt;img.*?&gt;/g
+  leaks: /<img.*?>/g
   };
 }, {systems: ui});
 })();

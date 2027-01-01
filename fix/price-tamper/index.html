@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>แก้ราคาก่อนจ่ายเงินได้: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="แก้ราคาก่อนจ่ายเงินได้ คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=14"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=14">
+<link rel="stylesheet" href="/assets/css/home.css?v=14">
+<link rel="stylesheet" href="/assets/css/lab.css?v=14">
+<link rel="stylesheet" href="/assets/css/style.css?v=14">
+<script defer src="/assets/js/shop.js?v=14"></script>
+<script defer src="/assets/js/lab.js?v=14"></script>
+<script defer src="/assets/js/app.js?v=14"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>แก้ราคา<span class="nw">ก่อนจ่ายเงินได้</span></h1>
+      <p>หน้าเว็บส่งราคามาพร้อมคำสั่งซื้อ แล้ว server ใช้ราคานั้นคิดเงินเลย ลูกค้าแก้ตัวเลขก่อนส่งก็ซื้อได้ในราคาที่ตั้งเอง</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>curl -s -b "session=&lt;บัญชีทดสอบ&gt;" -d "product_id=7&amp;qty=1&amp;price=1" https://your-domain.example/checkout</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">{"charged":<mark>1</mark>}</pre>
+      <p>ลองบนเครื่องทดสอบ ถ้ายอดเงินตามราคาที่ส่งไปแปลว่าโดน ลอง qty=-1 และแก้ส่วนลดหรือค่าส่งด้วย</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>หน้าเว็บมีราคาอยู่แล้ว จึงส่งมาด้วยเพื่อไม่ต้องหาใหม่ โดยลืมว่าลูกค้าแก้ได้</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>ขายของขาดทุนโดยไม่มีอะไรผิดปกติใน log</li><li>ใส่จำนวนติดลบเพื่อลดยอดรวม หรือได้เงินคืน</li></ul><p class="soft">โปรแกรมสแกนหาเรื่องนี้ไม่เจอ เพราะคำขอทุกอย่างถูกรูปแบบ ต้องใช้คนทดสอบ</p></section>
+    <section><h2>แก้ยังไง</h2><p>รับแค่เลขสินค้ากับจำนวน แล้วคิดราคา ส่วนลด และค่าส่งใหม่จากฐานข้อมูล</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/602.html">CWE-602 Client-Side Enforcement of Server-Side Security</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A06_2025-Insecure_Design/">A06 Insecure Design</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/10-Business_Logic_Testing/01-Test_Business_Logic_Data_Validation">WSTG-BUSL-01 Business Logic Data Validation</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="price-tamper"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

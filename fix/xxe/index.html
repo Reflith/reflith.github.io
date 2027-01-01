@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>อ่านไฟล์ผ่าน XML (XXE): คำอธิบายและวิธีแก้</title>
+<meta name="description" content="อ่านไฟล์ผ่าน XML (XXE) คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=14"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=14">
+<link rel="stylesheet" href="/assets/css/home.css?v=14">
+<link rel="stylesheet" href="/assets/css/lab.css?v=14">
+<link rel="stylesheet" href="/assets/css/style.css?v=14">
+<script defer src="/assets/js/shop.js?v=14"></script>
+<script defer src="/assets/js/lab.js?v=14"></script>
+<script defer src="/assets/js/app.js?v=14"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>อ่านไฟล์ผ่าน XML (XXE)</h1>
+      <p>XML มีความสามารถให้ดึงเนื้อหาจากไฟล์อื่นมาแทรกได้ ถ้าตัวอ่านเปิดไว้ คนส่ง XML ก็อ่านไฟล์ในเครื่องเราได้</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>curl -s -H "Content-Type: application/xml" --data-binary \
+  '&lt;!DOCTYPE o [&lt;!ENTITY x "xxe-test"&gt;]&gt;&lt;order&gt;&lt;name&gt;&amp;x;&lt;/name&gt;&lt;/order&gt;' https://your-domain.example/import</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">ชื่อลูกค้า: <mark>xxe-test</mark></pre>
+      <p>คำสั่งนี้ไม่ได้อ่านไฟล์อะไร แค่ดูว่าตัวอ่านยอมแทนที่ข้อความไหม ถ้าเห็น xxe-test ให้เช็กต่อว่าปิดไฟล์ภายนอกแล้วหรือยัง</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>ตัวอ่าน XML รุ่นเก่าหรือของบางภาษาเปิดความสามารถนี้มาตั้งแต่ต้น หรือมีคนใส่ตัวเลือกเปิดไว้</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>อ่านไฟล์ตั้งค่าที่มีรหัสผ่าน</li><li>ให้ server ไปเปิดที่อยู่ภายใน แบบเดียวกับ SSRF</li></ul></section>
+    <section><h2>แก้ยังไง</h2><p>ตั้งตัวอ่าน XML ให้ไม่รับ DOCTYPE หรือเปลี่ยนไปรับ JSON</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/611.html">CWE-611 Improper Restriction of XML External Entity Reference</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/">A02 Security Misconfiguration</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/07-Input_Validation_Testing/07-Testing_for_XML_Injection">WSTG-INPV-07 XML Injection</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="xxe"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

@@ -18,7 +18,7 @@ function page(path) {
 function topic(name) {
   if (!topics.has(name)) topics.set(name, new Promise((ok, bad) => {
     const s = document.createElement('script');
-    s.src = `/assets/js/topics/${name}.js?v=13`;
+    s.src = `/assets/js/topics/${name}.js?v=14`;
     s.onload = () => ok(window.TOPICS[name]);
     s.onerror = () => { topics.delete(name); bad(new Error(name)); };
     document.head.append(s);

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>สั่งให้ server ไปเปิดลิงก์ภายใน (SSRF): คำอธิบายและวิธีแก้</title>
+<meta name="description" content="สั่งให้ server ไปเปิดลิงก์ภายใน (SSRF) คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=14"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=14">
+<link rel="stylesheet" href="/assets/css/home.css?v=14">
+<link rel="stylesheet" href="/assets/css/lab.css?v=14">
+<link rel="stylesheet" href="/assets/css/style.css?v=14">
+<script defer src="/assets/js/shop.js?v=14"></script>
+<script defer src="/assets/js/lab.js?v=14"></script>
+<script defer src="/assets/js/app.js?v=14"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>สั่งให้ server ไปเปิด<span class="nw">ลิงก์ภายใน</span> (SSRF)</h1>
+      <p>ระบบรับลิงก์แล้วให้ server ไปเปิดแทน เช่น รูปโปรไฟล์จากลิงก์ คนโจมตีใส่ที่อยู่ภายในเพื่อยืมมือ server ไปดูของที่ตัวเองเข้าไม่ถึง</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>curl -si -d "url=http://127.0.0.1/" https://your-domain.example/avatar</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">HTTP/1.1 200 OK
+
+<mark>&lt;h1&gt;ระบบหลังร้าน&lt;/h1&gt;</mark></pre>
+      <p>ถ้าได้เนื้อหา หรือเวลาตอบต่างกันระหว่างพอร์ตที่เปิดกับปิด แปลว่า server ยอมเปิดให้ ที่ถูกต้องคือ 400 ทุกครั้ง</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>ฟีเจอร์ที่ต้องดึงของจากเว็บอื่น แต่ไม่ได้จำกัดว่าไปที่ไหนได้บ้าง</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>ได้ key ชั่วคราวของ cloud จาก 169.254.169.254</li><li>เข้าถึงระบบหลังบ้านและฐานข้อมูลที่เปิดไว้เฉพาะวงใน</li></ul></section>
+    <section><h2>แก้ยังไง</h2><p>เปิดได้เฉพาะเว็บในรายชื่อ ใช้ https เท่านั้น และไม่ตาม redirect</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/918.html">CWE-918 Server-Side Request Forgery</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/">A01 Broken Access Control</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/07-Input_Validation_Testing/19-Testing_for_Server-Side_Request_Forgery">WSTG-INPV-19 Server-Side Request Forgery</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="ssrf"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

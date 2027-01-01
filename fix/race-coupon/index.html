@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>ใช้คูปองใบเดียวได้หลายครั้ง: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="ใช้คูปองใบเดียวได้หลายครั้ง คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=14"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=14">
+<link rel="stylesheet" href="/assets/css/home.css?v=14">
+<link rel="stylesheet" href="/assets/css/lab.css?v=14">
+<link rel="stylesheet" href="/assets/css/style.css?v=14">
+<script defer src="/assets/js/shop.js?v=14"></script>
+<script defer src="/assets/js/lab.js?v=14"></script>
+<script defer src="/assets/js/app.js?v=14"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>ใช้คูปองใบเดียว<span class="nw">ได้หลายครั้ง</span></h1>
+      <p>ระบบเช็กก่อนว่าคูปองถูกใช้หรือยัง แล้วค่อยบันทึกว่าใช้แล้ว ถ้าส่งหลายคำขอพร้อมกัน ทุกคำขอจะผ่านการเช็กก่อนที่ใครจะบันทึกทัน</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>seq 5 | xargs -P 5 -I{} curl -s -o /dev/null -w "%{http_code}\n" \
+  -b "session=&lt;บัญชีทดสอบ&gt;" -d code=TEST https://your-domain.example/redeem</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่"><mark>200
+200
+200
+200
+200</mark></pre>
+      <p>ใช้คูปองทดสอบบนเครื่องทดสอบ ถ้าได้ 200 มากกว่าหนึ่งครั้งแปลว่าโดน ให้ลองหลายรอบ เพราะขึ้นกับจังหวะ</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>โค้ดดูถูกต้องเมื่ออ่านทีละบรรทัด และไม่เคยมีปัญหาตอนทดสอบคนเดียว</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>ใช้ส่วนลด แลกคะแนน หรือถอนเงินเกินที่มี</li><li>ขายของเกินสต็อกตอนคนเข้าเยอะ ถึงไม่มีใครตั้งใจโจมตี</li></ul></section>
+    <section><h2>แก้ยังไง</h2><p>เช็กและบันทึกในคำสั่ง SQL เดียว แล้วดูว่ามีแถวถูกเปลี่ยนจริงไหม</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/362.html">CWE-362 Race Condition</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A06_2025-Insecure_Design/">A06 Insecure Design</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/10-Business_Logic_Testing/05-Test_Number_of_Times_a_Function_Can_Be_Used_Limits">WSTG-BUSL-05 Number of Times a Function Can Be Used Limits</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="race-coupon"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

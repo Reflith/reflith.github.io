@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>key ลับอยู่ในไฟล์ JavaScript: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="key ลับอยู่ในไฟล์ JavaScript คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=14"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=14">
+<link rel="stylesheet" href="/assets/css/home.css?v=14">
+<link rel="stylesheet" href="/assets/css/lab.css?v=14">
+<link rel="stylesheet" href="/assets/css/style.css?v=14">
+<script defer src="/assets/js/shop.js?v=14"></script>
+<script defer src="/assets/js/lab.js?v=14"></script>
+<script defer src="/assets/js/app.js?v=14"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>key ลับอยู่ในไฟล์ JavaScript</h1>
+      <p>key ที่ควรอยู่แต่ใน server ถูกรวมไปกับไฟล์ JavaScript ที่ส่งให้ทุกคนที่เปิดเว็บ ใครเปิดดูโค้ดก็เอาไปใช้ได้</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>curl -s https://your-domain.example/assets/index.js | grep -oE "(sk_live|AKIA|ghp_)[A-Za-z0-9_]+"</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่"><mark>sk_live_mock_9f2c</mark></pre>
+      <p>เปลี่ยนชื่อไฟล์ให้ตรงกับเว็บของคุณ แล้วทำทุกไฟล์ ถ้าเจอ ให้ดูในเอกสารของผู้ให้บริการว่าเป็น key ลับหรือแบบที่เปิดเผยได้</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>ตั้งชื่อตัวแปรขึ้นต้นด้วย VITE_ หรือ NEXT_PUBLIC_ เพื่อให้โค้ดหน้าเว็บอ่านได้ ซึ่งแปลว่าทุกคนอ่านได้ด้วย</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>สั่งคืนเงิน ส่งข้อความ หรืออ่านข้อมูลในชื่อของเรา</li><li>มีโปรแกรมไล่เก็บ key จากเว็บทั่วโลกตลอดเวลา</li></ul></section>
+    <section><h2>แก้ยังไง</h2><p>ยกเลิก key นั้นทันที แล้วให้ server ของเราเป็นคนเรียกบริการแทนหน้าเว็บ</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/200.html">CWE-200 Exposure of Sensitive Information to an Unauthorized Actor</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/">A01 Broken Access Control</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/01-Information_Gathering/05-Review_Webpage_Content_for_Information_Leakage">WSTG-INFO-05 Webpage Content Information Leakage</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="secret-in-js"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>
