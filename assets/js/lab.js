@@ -51,7 +51,11 @@ root.innerHTML = `<nav class="rail" id="rail" data-state="vuln" aria-label="ข�
 <section class="section alt" id="diff"><div class="wrap"><h2>${compare.title}</h2><div class="cols"><div><h3>ก่อนแก้</h3><pre class="output" id="h0"></pre></div><div><h3>หลังแก้</h3><pre class="output" id="h1"></pre></div></div></div></section>
 <section class="section" id="miss"><div class="wrap"><h2>เรื่องที่มักพลาด</h2><ul class="notes cols">${T.notes.map(([head, text]) => `<li><b>${head}</b>${text}</li>`).join('')}</ul></div></section>
 </div></div>`;
-const mark = s => esc(s).replace(T.leaks, '<mark>$&</mark>');
+const mark = s => {
+  let out = '', at = 0;
+  for (const m of s.matchAll(T.leaks)) { out += esc(s.slice(at, m.index)) + '<mark>' + esc(m[0]) + '</mark>'; at = m.index + m[0].length; }
+  return out + esc(s.slice(at));
+};
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ถ้าผู้ใช้ออกจากหน้ากลางคัน ให้หยุดรอตลอดไป งานที่ค้างจึงไม่ไปยุ่งกับหน้าอื่น
 const wait = ms => new Promise(r => setTimeout(() => root.isConnected && r(), still ? 0 : ms));

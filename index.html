@@ -7,14 +7,14 @@
 <title>Reflith ลองแก้ช่องโหว่ในหน้าจำลอง</title>
 <meta name="description" content="เลือกวิธีแก้ช่องโหว่ที่เจอบ่อย กด Deploy แล้วดูว่าหน้าเว็บเปลี่ยนไปอย่างไร ทุกอย่างเป็นภาพจำลองในเบราว์เซอร์">
 <link rel="icon" href="/assets/img/icon.svg">
-<script src="/assets/js/reflith.js?v=13"></script>
-<link rel="stylesheet" href="/assets/css/reflith.css?v=13">
-<link rel="stylesheet" href="/assets/css/home.css?v=13">
-<link rel="stylesheet" href="/assets/css/lab.css?v=13">
-<link rel="stylesheet" href="/assets/css/style.css?v=13">
-<script defer src="/assets/js/shop.js?v=13"></script>
-<script defer src="/assets/js/lab.js?v=13"></script>
-<script defer src="/assets/js/app.js?v=13"></script>
+<script src="/assets/js/reflith.js?v=14"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=14">
+<link rel="stylesheet" href="/assets/css/home.css?v=14">
+<link rel="stylesheet" href="/assets/css/lab.css?v=14">
+<link rel="stylesheet" href="/assets/css/style.css?v=14">
+<script defer src="/assets/js/shop.js?v=14"></script>
+<script defer src="/assets/js/lab.js?v=14"></script>
+<script defer src="/assets/js/app.js?v=14"></script>
 </head>
 <body>
 <reflith-top></reflith-top>
@@ -31,7 +31,7 @@
     <a class="btn" href="/fix/default-error-page/#lab">ลองแก้หน้านี้</a>
   </div></section>
 </div>
-<section class="topics" id="topics"><div class="wrap head"><div><h2>45 หัวข้อ</h2><p class="soft">อ่านคำอธิบาย แล้วลองเลือกวิธีแก้ดูผลได้ทุกเรื่อง พร้อมตัวอย่างตามระบบที่คุณใช้</p></div>
+<section class="topics" id="topics"><div class="wrap head"><div><h2>58 หัวข้อ</h2><p class="soft">อ่านคำอธิบาย แล้วลองเลือกวิธีแก้ดูผลได้ทุกเรื่อง พร้อมตัวอย่างตามระบบที่คุณใช้</p></div>
 <label class="find"><span>ค้นหาหัวข้อ</span><input type="search" id="find" placeholder="เช่น cookie, XSS, S3" autocomplete="off"></label><p class="soft none" id="none" role="status" hidden>ไม่เจอหัวข้อนี้ ลองพิมพ์คำอื่นหรือชื่อภาษาอังกฤษ</p></div>
 <section class="group"><div class="wrap"><div class="lead"><h3>Web server และ HTTPS</h3><p class="soft">nginx, Apache และ IIS</p></div>
 <ul>
@@ -57,6 +57,7 @@
   <li data-k="cors cross-origin"><a href="/fix/cors/"><b>CORS อนุญาตทุกเว็บ</b><span>เว็บอื่นอาจอ่านข้อมูลลูกค้าได้</span></a></li>
   <li data-k="js library outdated component cve jquery"><a href="/fix/js-library/"><b>JavaScript library เก่าที่มีช่องโหว่</b><span>ใช้รุ่นที่มีประกาศช่องโหว่แล้ว</span></a></li>
   <li data-k="no sri subresource integrity cdn third party"><a href="/fix/no-sri/"><b>โหลด script โดยไม่ตรวจไฟล์</b><span>CDN โดนแก้ เว็บเราโดนด้วย</span></a></li>
+  <li data-k="secret in js hardcoded api key"><a href="/fix/secret-in-js/"><b>key ลับอยู่ในไฟล์ JavaScript</b><span>ใครเปิดดูโค้ดก็เห็น</span></a></li>
   <li data-k="maps key api key"><a href="/fix/maps-key/"><b>Google Maps key ใช้ที่ไหนก็ได้</b><span>คนอื่นใช้ แต่เราเป็นคนจ่าย</span></a></li>
   <li data-k="old signup register registration"><a href="/fix/old-signup/"><b>หน้าสมัครเก่ายังใช้ได้</b><span>ข้ามขั้นตอนยืนยันตัวตนได้</span></a></li>
 </ul></div></section>
@@ -86,18 +87,30 @@
 <section class="group"><div class="wrap"><div class="lead"><h3>ข้อมูลที่รับเข้ามา</h3><p class="soft">ช่องกรอก ลิงก์ และไฟล์จากผู้ใช้</p></div>
 <ul>
   <li data-k="sql injection sqli"><a href="/fix/sql-injection/"><b>SQL injection</b><span>พิมพ์คำสั่งเข้าไปในฐานข้อมูลได้</span></a></li>
+  <li data-k="xss cross-site scripting reflected"><a href="/fix/xss/"><b>ฝัง script ผ่านช่องค้นหา (XSS)</b><span>โค้ดทำงานในเบราว์เซอร์ลูกค้า</span></a></li>
+  <li data-k="command injection os command injection rce"><a href="/fix/command-injection/"><b>สั่งงานเครื่องผ่านช่องกรอก</b><span>ต่อข้อความเป็นคำสั่ง shell</span></a></li>
+  <li data-k="path traversal lfi directory traversal"><a href="/fix/path-traversal/"><b>อ่านไฟล์นอกโฟลเดอร์ได้</b><span>ใช้ ../ ถอยออกไป</span></a></li>
   <li data-k="file upload webshell rce"><a href="/fix/file-upload/"><b>อัปโหลดไฟล์ที่รันได้</b><span>ส่งไฟล์เข้ามาแล้วสั่งงานเครื่องได้</span></a></li>
+  <li data-k="ssrf server-side request forgery metadata"><a href="/fix/ssrf/"><b>สั่งให้ server ไปเปิดลิงก์ภายใน (SSRF)</b><span>ได้ข้อมูลจากวงในและ cloud</span></a></li>
+  <li data-k="xxe xml external entity"><a href="/fix/xxe/"><b>อ่านไฟล์ผ่าน XML (XXE)</b><span>ตัวอ่าน XML ยอมเปิดไฟล์ในเครื่อง</span></a></li>
+  <li data-k="deserialization insecure deserialization rce"><a href="/fix/deserialization/"><b>รันโค้ดผ่านข้อมูลที่ส่งกลับมา</b><span>แปลงข้อมูลจากผู้ใช้เป็น object</span></a></li>
+  <li data-k="open redirect unvalidated redirect"><a href="/fix/open-redirect/"><b>ลิงก์ของเราพาไปเว็บอื่นได้</b><span>ใช้ทำลิงก์หลอกลวง</span></a></li>
+  <li data-k="csv injection formula injection excel"><a href="/fix/csv-injection/"><b>สูตรแฝงในไฟล์ Excel ที่ส่งออก</b><span>ทำงานตอนพนักงานเปิดไฟล์</span></a></li>
 </ul></div></section>
 <section class="group"><div class="wrap"><div class="lead"><h3>สิทธิ์และกติกาของระบบ</h3><p class="soft">ใครทำอะไรได้ และทำได้กี่ครั้ง</p></div>
 <ul>
   <li data-k="idor bola access control"><a href="/fix/idor/"><b>เปลี่ยนเลขใน URL แล้วเห็นข้อมูลคนอื่น</b><span>ไม่ได้เช็กว่าเป็นของใคร (IDOR)</span></a></li>
   <li data-k="role escalation privilege escalation mass assignment admin"><a href="/fix/role-escalation/"><b>ตั้งตัวเองเป็นแอดมินได้</b><span>server เชื่อสิทธิ์ที่ส่งมาในคำขอ</span></a></li>
   <li data-k="open api broken authentication missing"><a href="/fix/open-api/"><b>API ให้ข้อมูลโดยไม่ต้อง login</b><span>เช็กแค่ที่หน้าเว็บ ไม่ได้เช็กที่ API</span></a></li>
+  <li data-k="excess data excessive data exposure mass"><a href="/fix/excess-data/"><b>API ส่งข้อมูลมาเกิน</b><span>มี hash ของรหัสผ่านติดมาด้วย</span></a></li>
+  <li data-k="price tamper business logic parameter tampering"><a href="/fix/price-tamper/"><b>แก้ราคาก่อนจ่ายเงินได้</b><span>server เชื่อราคาจากหน้าเว็บ</span></a></li>
+  <li data-k="race coupon race condition"><a href="/fix/race-coupon/"><b>ใช้คูปองใบเดียวได้หลายครั้ง</b><span>กดพร้อมกันหลายคำขอ</span></a></li>
 </ul></div></section>
 <section class="group"><div class="wrap"><div class="lead"><h3>แชตและแชตบอต AI</h3><p class="soft">ข้อความจากลูกค้าและคำตอบของบอต</p></div>
 <ul>
   <li data-k="chat xss cross-site scripting stored"><a href="/fix/chat-xss/"><b>ฝังโค้ดผ่านข้อความแชต (XSS)</b><span>โค้ดทำงานในจอของคนที่เปิดอ่าน</span></a></li>
   <li data-k="prompt leak llm ai system prompt"><a href="/fix/prompt-leak/"><b>แชตบอตบอกคำสั่งลับ</b><span>ถามให้ถูกวิธีก็ได้รหัสที่ซ่อนไว้</span></a></li>
+  <li data-k="prompt injection llm ai"><a href="/fix/prompt-injection/"><b>คำสั่งแฝงในเอกสารที่ AI อ่าน</b><span>บอตทำตามคนอื่นแทนเรา</span></a></li>
 </ul></div></section>
 </section>
 </main>

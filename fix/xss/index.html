@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>ฝัง script ผ่านช่องค้นหา (XSS): คำอธิบายและวิธีแก้</title>
+<meta name="description" content="ฝัง script ผ่านช่องค้นหา (XSS) คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=14"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=14">
+<link rel="stylesheet" href="/assets/css/home.css?v=14">
+<link rel="stylesheet" href="/assets/css/lab.css?v=14">
+<link rel="stylesheet" href="/assets/css/style.css?v=14">
+<script defer src="/assets/js/shop.js?v=14"></script>
+<script defer src="/assets/js/lab.js?v=14"></script>
+<script defer src="/assets/js/app.js?v=14"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>ฝัง script ผ่าน<span class="nw">ช่องค้นหา</span> (XSS)</h1>
+      <p>เว็บเอาข้อความจากลิงก์หรือช่องกรอกไปแสดงโดยไม่แปลง คนโจมตีจึงซ่อนโค้ดไว้ในลิงก์ พอลูกค้ากด โค้ดก็ทำงานในหน้าของเรา</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>curl -s "https://your-domain.example/search?q=%3Cb%3Etest%3C%2Fb%3E" | grep test</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">&lt;p&gt;ผลการค้นหา <mark>&lt;b&gt;test&lt;/b&gt;</mark>&lt;/p&gt;</pre>
+      <p>ถ้าเห็น &lt;b&gt; กลับมาตรงๆ แปลว่าไม่ได้แปลง ที่ถูกต้องคือเห็นเป็น &amp;lt;b&amp;gt; ลองกับทุกช่องที่ค่ากลับมาแสดงในหน้า</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>ใช้คำสั่งแสดงแบบดิบของ template หรือต่อ HTML เองใน JavaScript</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>ขโมย session หรือกดสั่งงานแทนลูกค้าที่ login อยู่</li><li>แสดงฟอร์มหลอกเอารหัสบนโดเมนจริงของเรา</li></ul><p class="soft">ลูกค้าต้องกดลิงก์ก่อน ถ้าโค้ดถูกเก็บในฐานข้อมูลจะหนักกว่า เพราะโดนทุกคนที่เปิดหน้า</p></section>
+    <section><h2>แก้ยังไง</h2><p>แสดงค่าด้วยวิธีปกติของ template ซึ่งแปลงให้เอง แล้วใส่ CSP เป็นชั้นที่สอง</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/79.html">CWE-79 Cross-site Scripting</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A05_2025-Injection/">A05 Injection</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/07-Input_Validation_Testing/01-Testing_for_Reflected_Cross_Site_Scripting">WSTG-INPV-01 Reflected Cross Site Scripting</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="xss"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>
