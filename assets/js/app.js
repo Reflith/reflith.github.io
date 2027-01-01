@@ -1,0 +1,93 @@
+/* สลับหน้าโดยไม่โหลดเว็บใหม่
+   ทุกหน้ายังเป็นไฟล์ html จริง ลิงก์ตรงและ F5 จึงใช้ได้ปกติ ตัวนี้แค่ดึงหน้าถัดไปมาสลับเนื้อใน <body>
+   ถ้าดึงไม่ได้หรือเบราว์เซอร์เก่า จะเปิดหน้าแบบธรรมดาแทน */
+(() => {
+const pages = new Map(), topics = new Map(), scrolls = new Map();
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let here = location.pathname, key = 0, last = 0, turn = 0;
+
+function page(path) {
+  if (!pages.has(path)) pages.set(path, fetch(path).then(r => {
+    if (!r.ok) throw new Error(r.status);
+    return r.text();
+  }).catch(e => { pages.delete(path); throw e; }));
+  return pages.get(path);
+}
+// เนื้อหาของหัวข้อ โหลดเมื่อจำเป็นครั้งเดียว
+function topic(name) {
+  if (!topics.has(name)) topics.set(name, new Promise((ok, bad) => {
+    const s = document.createElement('script');
+    s.src = `/assets/js/topics/${name}.js?v=6`;
+    s.onload = () => ok(window.TOPICS[name]);
+    s.onerror = () => { topics.delete(name); bad(new Error(name)); };
+    document.head.append(s);
+  }));
+  return topics.get(name);
+}
+async function load(path) {
+  const doc = new DOMParser().parseFromString(await page(path), 'text/html');
+  const lab = doc.querySelector('main[data-topic]');
+  return {doc, data: lab && await topic(lab.dataset.topic)};
+}
+function mount(data) {
+  const lab = document.querySelector('main[data-topic]');
+  if (lab) window.mountLab(lab, data);
+}
+
+const link = (a, b = new URL(a.href)) => b.origin === location.origin && !a.target && !a.hasAttribute('download') ? b : null;
+// เตรียมหน้าที่ลิงก์ไว้ล่วงหน้า กดแล้วจึงเปลี่ยนทันที
+function warm() {
+  for (const a of document.querySelectorAll('a[href]')) {
+    const u = link(a); if (u && u.pathname !== here) load(u.pathname).catch(() => {});
+  }
+}
+
+function settle(hash, y, smooth) {
+  const el = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
+  const behavior = smooth ? 'auto' : 'instant';
+  if (y == null && el) el.scrollIntoView({behavior}); else scrollTo({top: y || 0, behavior});
+}
+
+async function show(url, y) {
+  const me = ++turn;
+  let next;
+  try { next = await load(url.pathname); } catch { location.assign(url); return; }
+  if (me !== turn) return;
+  const swap = () => {
+    here = url.pathname;
+    document.title = next.doc.title;
+    document.body.replaceChildren(...next.doc.body.children);
+    mount(next.data);
+    settle(url.hash, y);
+    const h = document.querySelector('main h1');
+    if (h) { h.tabIndex = -1; h.focus({preventScroll: true}); }
+    warm();
+  };
+  if (document.startViewTransition && !calm.matches) document.startViewTransition(swap).finished.catch(() => {});
+  else swap();
+}
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const u = link(a); if (!u) return;
+  e.preventDefault();
+  scrolls.set(key, scrollY);
+  if (u.href !== location.href) history.pushState({key: key = ++last}, '', u);
+  if (u.pathname === here) { turn++; settle(u.hash, null, true); } else show(u);
+});
+addEventListener('popstate', e => {
+  scrolls.set(key, scrollY);
+  key = e.state?.key ?? 0;
+  const u = new URL(location.href), y = scrolls.get(key);
+  if (u.pathname === here) { turn++; settle(u.hash, y); } else show(u, y);
+});
+
+history.scrollRestoration = 'manual';
+last = key = history.state?.key ?? 0;
+history.replaceState({key}, '');
+const lab = document.querySelector('main[data-topic]');
+if (lab) topic(lab.dataset.topic).then(mount);
+if (location.hash) settle(location.hash);
+warm();
+})();

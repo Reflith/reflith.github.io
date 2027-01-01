@@ -1,12 +1,13 @@
-/* ตัวขับหน้าแก้ไข ใช้ร่วมกันทุกหัวข้อ เนื้อหาอยู่ใน window.TOPIC
+/* ตัวขับหน้าแก้ไข ใช้ร่วมกันทุกหัวข้อ เนื้อหาอยู่ใน topics/
+   mountLab(main, หัวข้อ) วาดหน้าใหม่ทุกครั้งที่เข้ามา
    หน้าจอเดียวไม่สลับ: 1 เลือกวิธีแก้, 2 กด Deploy, 3 ดูผล อยากลองวิธีอื่นก็เลือกใหม่แล้ว Deploy ซ้ำ
    ทุกอย่างอยู่ในหน่วยความจำของหน้านี้ F5 แล้วกลับไปจุดที่มีช่องโหว่ */
-(() => {
-const T = window.TOPIC, $ = id => document.getElementById(id);
+window.mountLab = (root, T) => {
+const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
 // โครงหน้าเหมือนกันทุกหัวข้อ เปลี่ยนแค่ข้อมูลใน TOPIC
-$('lab').innerHTML = `<div class="bench">
+root.innerHTML = `<div class="bench">
 <section class="work" aria-label="แก้ไข">
   <h1>${T.title}</h1>
   <p class="soft">เลือกวิธีแก้ กด Deploy แล้วดูว่าหน้าเว็บเปลี่ยนไปอย่างไร</p>
@@ -34,7 +35,8 @@ $('lab').innerHTML = `<div class="bench">
 </div>`;
 const mark = s => esc(s).replace(T.leaks, '<mark>$&</mark>');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const wait = ms => new Promise(r => setTimeout(r, still ? 0 : ms));
+// ถ้าผู้ใช้ออกจากหน้ากลางคัน ให้หยุดรอตลอดไป งานที่ค้างจึงไม่ไปยุ่งกับหน้าอื่น
+const wait = ms => new Promise(r => setTimeout(() => root.isConnected && r(), still ? 0 : ms));
 
 let live = null, pick = null, file = 0;
 const option = id => T.options.find(o => o.id === id);
@@ -63,7 +65,9 @@ function showResult() {
     const r = T.respond(live, p.path), end = r.location ? T.respond(live, r.location) : r;
     const box = $('two').children[i], [level, text] = src.see[p.path];
     box.querySelector('.url').textContent = T.host + (r.location || p.path);
-    box.querySelector('iframe').srcdoc = circle(end.body);
+    // สร้าง iframe ใหม่แทนการแก้ srcdoc เพราะการแก้จะเพิ่มประวัติให้ปุ่มย้อนกลับ
+    const old = box.querySelector('iframe'), f = old.cloneNode();
+    f.srcdoc = circle(end.body); old.replaceWith(f);
     box.querySelector('.verdict').innerHTML = icon(level) + `<span>${text}</span>`;
   });
 }
@@ -135,4 +139,4 @@ $('copy').onclick = e => { const f = option(live).files[file];
 document.querySelectorAll('.command button').forEach(b => b.onclick = () => copy(b, b.previousElementSibling.textContent));
 $('foot').textContent = T.foot;
 showResult(); preview();
-})();
+};

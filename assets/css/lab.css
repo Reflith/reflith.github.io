@@ -1,4 +1,5 @@
 /* เฉพาะหน้าแก้ไข: ซ้ายคือสิ่งที่ต้องกด (1, 2) ขวาคือผล (3) */
+main[data-topic]{min-height:100svh}
 .bench{--edge:max(clamp(16px,3vw,40px),calc((100vw - 1320px)/2 + 40px));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);min-height:calc(100svh - 56px)}
 .bench>*{padding-block:clamp(18px,3vh,36px)}
 .work{background:var(--panel);padding-inline:var(--edge) clamp(16px,2.6vw,40px)}
@@ -7,13 +8,13 @@
 .work fieldset{border:0;margin:clamp(14px,2.4vh,24px) 0;padding:0}
 .work .btn{margin-bottom:12px}.work .btn.ready{animation:nudge .5s ease-out}
 @keyframes nudge{40%{transform:scale(1.03)}}
-.stage h2{font-size:clamp(30px,3.6vw,50px);line-height:1.2;margin-top:clamp(4px,1.4vh,14px)}
-.stage .why{font-size:18px;margin-top:4px;min-height:1.65em}
+.bench .stage h2{font-size:clamp(30px,3.6vw,50px);line-height:1.2;margin-top:clamp(4px,1.4vh,14px)}
+.bench .stage .why{font-size:18px;margin-top:4px;min-height:1.65em}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.8vw,24px);margin-top:clamp(14px,2.6vh,28px)}
 .two h3{font-size:18px;margin-bottom:8px}
 .use{display:inline-block;margin-top:18px;font:600 17px/1.5 var(--head);padding:8px 0}
 .apply{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px clamp(32px,5vw,72px)}.apply h2{margin-bottom:14px}
-.cols h3{margin-bottom:8px}
+#take .cols h3{margin-bottom:8px}
 @media(max-width:860px){.bench,.apply{grid-template-columns:minmax(0,1fr)}.work,.bench .stage{padding-inline:clamp(16px,3vw,40px)}.bench .stage{--vein:transparent}}
 @media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.work .btn.ready{animation:none}}
