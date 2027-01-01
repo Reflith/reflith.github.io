@@ -51,16 +51,25 @@ const conf = add => [...base.slice(0, 4), ...(add.length ? ['', ...add.map(l => 
 
 window.TOPIC = {
   host,
-  paths: [
-    {path: '/old-promo', label: 'ลิงก์เสีย'},
-    {path: '/orders', label: 'ระบบหลังบ้านล่ม'},
-    {path: '/', label: 'หน้าแรก'}],
-  probe: '/old-promo',
-  base: {name: 'shop.conf', lines: conf([])},
+  paths: [{path: '/old-promo', label: 'เปิดลิงก์เสีย'}, {path: '/orders', label: 'ตอนระบบล่ม'}],
+  ask: {title: 'หน้านี้เผลอบอกอะไรคนโจมตี', text: 'กดตรงที่คิดว่าหลุด', wrong: 'ตรงนี้ปกติ ลองมองบรรทัดเล็กๆ ข้างล่าง'},
+  found: {title: 'บรรทัดเดียว บอกครบทั้งชื่อ รุ่น และระบบ', text: 'คนโจมตีเอา nginx 1.24.0 ไปค้นช่องโหว่ของรุ่นนี้ต่อได้เลย คุณจะแก้แบบไหน'},
 
   options: [
-    {id: 'custom', title: 'ทำหน้า error ของเราเอง', best: true,
-     note: 'ผู้ใช้ได้หน้าที่อ่านรู้เรื่อง คนนอกไม่เห็นหน้าของ nginx',
+    {id: 'hide', title: 'ซ่อนแค่เลขเวอร์ชัน',
+     note: 'เพิ่มบรรทัดเดียว สั่ง nginx ไม่ให้บอกรุ่น',
+     result: 'เลขรุ่นหายไป แต่ยังเป็นหน้าตั้งต้นที่บอกว่าใช้ nginx',
+     files: [{name: 'shop.conf', lines: conf(['    server_tokens off;'])}]},
+    {id: 'redirect', title: 'พาลิงก์เสียกลับหน้าแรก',
+     note: 'ใครเปิดหน้าที่ไม่มีจริง ให้เด้งไปหน้าแรก',
+     result: 'ลิงก์เสียไม่ขึ้นหน้า nginx แล้ว แต่พอระบบล่ม หน้าเดิมโผล่กลับมา',
+     files: [{name: 'shop.conf', lines: conf([
+       '    server_tokens off;',
+       '    error_page 404 = @home;',
+       '    location @home { return 302 /; }'])}]},
+    {id: 'custom', title: 'ทำหน้า error ของเราเอง',
+     note: 'เขียนหน้า 404 และ 50x เอง แล้วให้ nginx ส่งหน้านั้นแทน',
+     result: 'ลิงก์เสียหรือระบบล่ม ก็ไม่มีหน้าของ nginx ให้เห็นอีก',
      files: [
        {name: 'shop.conf', lines: conf([
          '    server_tokens off;',
@@ -69,16 +78,7 @@ window.TOPIC = {
          '    location = /404.html { internal; }',
          '    location = /50x.html { internal; }'])},
        {name: '404.html', text: p404}, {name: '50x.html', text: p50x}],
-     before: ['sudo cp 404.html 50x.html /var/www/shop/']},
-    {id: 'redirect', title: 'พาลิงก์เสียกลับหน้าแรก',
-     note: 'ทำเร็ว แต่ผู้ใช้ไม่รู้ว่าลิงก์เสีย และ monitor จะไม่เห็น 404',
-     files: [{name: 'shop.conf', lines: conf([
-       '    server_tokens off;',
-       '    error_page 404 = @home;',
-       '    location @home { return 302 /; }'])}]},
-    {id: 'hide', title: 'ซ่อนแค่เลขเวอร์ชัน',
-     note: 'บรรทัดเดียวจบ แต่ยังเป็นหน้าตั้งต้น และยังเห็นคำว่า nginx',
-     files: [{name: 'shop.conf', lines: conf(['    server_tokens off;'])}]}],
+     before: ['sudo cp 404.html 50x.html /var/www/shop/']}],
 
   // server จำลอง: รับวิธีแก้ที่ deploy อยู่ (null = ยังไม่แก้) กับ path แล้วตอบแบบเดียวกับ nginx
   respond(opt, path) {
@@ -105,23 +105,13 @@ window.TOPIC = {
       {ok: bad.status === 302 || !isStock(bad), name: 'ลิงก์เสียไม่ขึ้นหน้าตั้งต้น',
        yes: 'คนที่เปิดลิงก์เสียไม่เจอหน้าของ nginx แล้ว', no: 'เปิดลิงก์เสียแล้วยังเจอหน้าที่ nginx สร้างให้'},
       {ok: !isStock(down), name: 'ระบบล่มแล้วไม่ขึ้นหน้าตั้งต้น',
-       yes: 'ตอนระบบหลังบ้านล่ม ผู้ใช้เห็นหน้าของเราเอง', no: 'ลองกด “ระบบหลังบ้านล่ม” จะยังเจอหน้า 502 ของ nginx'},
+       yes: 'ตอนระบบหลังบ้านล่ม ผู้ใช้เห็นหน้าของเราเอง', no: 'ลองกด “ตอนระบบล่ม” จะยังเจอหน้า 502 ของ nginx'},
       {ok: !leak, name: 'ไม่บอกเลขเวอร์ชัน',
        yes: 'หายไปทั้งในหน้าเว็บและ header', no: 'เอาเลขนี้ไปค้นช่องโหว่ที่มีคนเปิดเผยไว้แล้วได้ทันที'},
       {ok: bad.status === 404, name: 'ลิงก์เสียยังตอบ 404',
        yes: 'Google และระบบ monitor รู้ว่าหน้านี้ไม่มีจริง', no: `ตอบ ${bad.status} แทน จึงไม่มีใครรู้ว่าลิงก์เสีย`}];
   },
 
-  // สิ่งที่คนนอกอ่านได้จาก response
-  seen(get) {
-    const rs = ['/old-promo', '/orders', '/'].map(get);
-    const at = re => { const b = rs.some(r => re.test(r.body)), h = rs.some(r => re.test(r.headers.join()));
-      return b && h ? 'ในหน้าเว็บและ header' : b ? 'ในหน้าเว็บ' : h ? 'ใน header เท่านั้น' : null; };
-    return [
-      {name: 'Web server', value: 'nginx', where: at(/nginx/)},
-      {name: 'เวอร์ชัน', value: '1.24.0', where: at(/nginx\/\d/)},
-      {name: 'ระบบปฏิบัติการ', value: 'Ubuntu', where: at(/Ubuntu/)}];
-  },
   leaks: /nginx(?:\/[\d.]+ \(Ubuntu\))?/g
 };
 })();

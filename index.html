@@ -7,24 +7,20 @@
 <title>Reflith ลองแก้ช่องโหว่ในหน้าจำลอง</title>
 <meta name="description" content="เลือกวิธีแก้ช่องโหว่ที่เจอบ่อย กด Deploy แล้วดูว่าหน้าเว็บเปลี่ยนไปอย่างไร ทุกอย่างเป็นภาพจำลองในเบราว์เซอร์">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M0 0h32v16H0z' fill='%23d3321a'/%3E%3Cpath d='M0 16h32v16H0z' fill='%230a7a53'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v=2">
 </head>
 <body>
 <header class="wrap top"><a class="logo" href="/">Reflith</a><a href="#topics">หัวข้อทั้งหมด</a></header>
 <main>
-<section class="stage hero" id="hero" data-state="vuln"><div class="wrap">
-  <div>
-    <h1>เห็นผลของการแก้ ก่อนลงมือแก้จริง</h1>
-    <p>เลือกวิธีแก้ช่องโหว่ที่เจอบ่อย กด Deploy แล้วดูว่าหน้าเว็บเปลี่ยนไปอย่างไร ทุกอย่างเป็นภาพจำลอง กดเล่นได้ไม่มีอะไรพัง</p>
-    <a class="btn" href="/fix/default-error-page/">ลองแก้หัวข้อนี้</a>
-  </div>
-  <div>
-    <div class="browser">
-      <div class="bar"><i></i><i></i><i></i><div class="url">https://shop.example.com/old-promo</div></div>
-      <iframe id="view" title="หน้าเว็บจำลอง" sandbox inert></iframe>
-    </div>
-    <div class="try"><button class="btn" id="flip" type="button">Deploy</button><p id="say" role="status"></p></div>
-  </div>
+<section class="broken" aria-label="หน้า error ตั้งต้นของ nginx (ภาพจำลอง)">
+  <div class="big">404 Not Found</div>
+  <hr>
+  <div><a class="leak" href="/fix/default-error-page/#choose" style="text-decoration:none">nginx/1.24.0 (Ubuntu)<svg viewBox="0 0 210 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M14 38C4 16 60 3 112 5s90 12 84 30-58 23-104 21S16 50 20 30"/></svg></a></div>
+</section>
+<section class="stage hook" data-state="vuln"><div class="wrap">
+  <div><h1>เว็บไม่ได้พัง แต่หน้านี้เพิ่งบอกคนโจมตีว่าเราใช้อะไร</h1>
+  <p>เว็บคุณอาจมีหน้าแบบนี้อยู่ ลองเลือกวิธีแก้แล้วดูผลได้เลย ทุกอย่างเป็นภาพจำลอง</p></div>
+  <a class="btn" href="/fix/default-error-page/#choose">ลองแก้หน้านี้</a>
 </div></section>
 <section class="wrap list" id="topics">
   <h2>หัวข้อ</h2>
@@ -37,7 +33,5 @@
 </section>
 </main>
 <footer class="credit"><div class="wrap"><b>จัดทำโดยทีม CSIRT ของ Ecop</b><p>ร้านค้า โดเมน และผลลัพธ์ทั้งหมดในเว็บนี้เป็นเรื่องสมมติ เว็บนี้ไม่ได้ตรวจระบบจริง และไม่เก็บข้อมูลที่คุณกด</p></div></footer>
-<script src="/assets/topics/default-error-page.js"></script>
-<script src="/assets/home.js"></script>
 </body>
 </html>

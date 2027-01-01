@@ -7,40 +7,41 @@
 <title>แก้หน้า error ตั้งต้นของ nginx</title>
 <meta name="description" content="ลองแก้หน้า error ตั้งต้นของ nginx 3 วิธี แล้วดูผลก่อนและหลังในหน้าจำลอง">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M0 0h32v16H0z' fill='%23d3321a'/%3E%3Cpath d='M0 16h32v16H0z' fill='%230a7a53'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v=2">
 </head>
-<body>
-<header class="wrap top"><a href="/">กลับไปหัวข้อทั้งหมด</a></header>
+<body class="lab">
+<header class="wrap top"><a href="/">หัวข้อทั้งหมด</a><ol class="steps" id="steps" aria-label="ขั้นตอน"><li>เจอ</li><li>แก้</li><li>ดูผล</li></ol></header>
 <main>
-<div class="wrap intro"><h1>หน้า error ตั้งต้นของ nginx</h1>
-<p>ถ้าไม่ได้ตั้งหน้า error เอง nginx จะสร้างให้ พร้อมเซ็นชื่อและเลขรุ่นไว้ท้ายหน้า คนที่จะโจมตีใช้ข้อมูลนี้เลือกเครื่องมือได้ตรงรุ่น</p></div>
-
-<div class="lab">
-<section class="stage" id="stage" data-state="vuln" aria-label="เว็บจำลอง">
-  <div class="status"><h2 id="state" role="status">ยังมีช่องโหว่</h2><p id="using"></p></div>
-  <div class="tabs" id="paths" role="group" aria-label="เปิดหน้า"></div>
-  <div class="browser">
-    <div class="bar"><i></i><i></i><i></i><div class="url" id="url"></div></div>
-    <iframe id="view" title="หน้าเว็บจำลอง" sandbox="allow-same-origin"></iframe>
-    <pre class="hdr" id="hdr" aria-label="response header"></pre>
+<section class="stage" id="stage" data-scene="1"><div class="wrap scene" style="width:100%">
+  <div class="say"><h1 id="title" tabindex="-1"></h1><p id="text" role="status"></p></div>
+  <div class="see">
+    <div class="browser">
+      <div class="bar"><i></i><i></i><i></i><div class="url" id="url"></div></div>
+      <div class="view" id="view">
+        <iframe id="after" title="หน้าเว็บจำลอง" sandbox="allow-same-origin"></iframe>
+        <iframe id="before" title="หน้าเว็บก่อนแก้" sandbox inert data-in="3" hidden></iframe>
+        <input type="range" id="slide" min="0" max="100" value="0" aria-label="เทียบก่อนและหลังแก้" autocomplete="off" data-in="3" hidden>
+        <div class="knob" data-in="3" hidden><span>ลากเทียบก่อนแก้</span></div>
+        <pre class="run" id="run" role="log" aria-label="console จำลอง" hidden></pre>
+      </div>
+    </div>
+    <div class="when" id="when" role="group" aria-label="สถานการณ์" data-in="3" hidden></div>
   </div>
-  <div class="seen"><h3>คนนอกรู้อะไรบ้าง</h3><dl id="seen"></dl></div>
-</section>
+  <div class="do">
+    <button class="btn ghost" type="button" id="tell" data-in="1">ดูเฉลย</button>
+    <div class="picks" id="picks" data-in="2" hidden></div>
+    <div data-in="3" hidden><ul class="checks" id="checks"></ul>
+      <div class="acts"><button class="btn" type="button" id="again">ลองวิธีอื่น</button><button class="btn" type="button" id="use">ดูคำสั่งไปใช้จริง</button></div></div>
+  </div>
+</div></section>
 
-<section class="work" aria-label="แก้ไข">
-  <fieldset id="opts"><legend>เลือกวิธีแก้</legend></fieldset>
+<div class="wrap take" id="take" data-in="3" hidden>
+<section><h2>ไฟล์ที่ต้องแก้</h2>
   <div class="files">
     <header><div id="names"></div><button type="button" class="copy" id="copy">คัดลอก</button></header>
     <pre id="code" tabindex="0" aria-label="เนื้อไฟล์"></pre>
-  </div>
-  <div class="go"><button class="btn" type="button" id="deploy">Deploy</button><button class="link" type="button" id="reset">เริ่มใหม่ (หรือกด F5)</button></div>
-  <div class="con" id="con" tabindex="0" role="log" aria-label="console จำลอง"></div>
-</section>
-</div>
-
-<div class="wrap after">
-<section><h2>ผลตรวจตอนนี้</h2><ul class="checks" id="checks"></ul></section>
-<section><h2>เอาไปใช้กับเครื่องจริง</h2>
+  </div></section>
+<section><h2>ทำบนเครื่องจริง</h2>
 <ol class="real">
   <li>สำรองไฟล์ config เดิม แล้ววางบรรทัดที่เพิ่มไว้ใน <code>server { }</code> ของเว็บ ถ้ามีไฟล์ html ให้วางไว้ใน <code>root</code> เดียวกัน</li>
   <li>ตรวจ config ก่อน ผ่านแล้วค่อย reload
@@ -48,8 +49,9 @@
   <li>เปิดหน้าที่ไม่มีจริงบนเว็บของคุณ ควรได้ 404 พร้อมหน้าของเราเอง และไม่มีเลขรุ่นของ nginx
     <div class="cmdline"><code id="c2">curl -si https://your-domain.example/no-such-page</code><button type="button" data-copy="c2">คัดลอก</button></div></li>
 </ol></section>
-<section class="care"><h2>เรื่องที่มักพลาด</h2>
-<ul>
+<section class="wide"><h2>header ที่คนนอกเห็น</h2><div class="pair"><div><h3>ก่อนแก้</h3><pre id="h0"></pre></div><div><h3>หลังแก้</h3><pre id="h1"></pre></div></div></section>
+<section class="wide"><h2>เรื่องที่มักพลาด</h2>
+<ul class="care">
   <li><b>แอปส่งหน้า error มาเอง</b>ถ้า error มาจากแอปหลัง <code>proxy_pass</code> ต้องเพิ่ม <code>proxy_intercept_errors on;</code> แต่ API ที่ตอบ error เป็น JSON จะถูกแทนด้วยหน้า html ไปด้วย</li>
   <li><b>มี error_page อยู่ใน location แล้ว</b>บล็อกนั้นจะไม่รับค่าจาก <code>server { }</code> ต้องเพิ่มในบล็อกนั้นเอง</li>
   <li><b>คำว่า nginx ยังอยู่ใน header</b><code>server_tokens off;</code> ซ่อนแค่เลขรุ่น ถ้าต้องการเอาชื่อออกด้วย ต้องใช้โมดูลเสริมหรือ nginx รุ่นเสียเงิน</li>
@@ -57,7 +59,7 @@
 </div>
 </main>
 <footer class="wrap foot">ร้านค้าและโดเมนในหน้านี้เป็นเรื่องสมมติ ผลลัพธ์จำลองจาก nginx 1.24.0 บน Ubuntu เครื่องของคุณอาจต่างไปตามรุ่นและ config เดิม</footer>
-<script src="/assets/topics/default-error-page.js"></script>
-<script src="/assets/lab.js"></script>
+<script src="/assets/topics/default-error-page.js?v=2"></script>
+<script src="/assets/lab.js?v=2"></script>
 </body>
 </html>
