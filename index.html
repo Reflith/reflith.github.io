@@ -7,13 +7,14 @@
 <title>Reflith ลองแก้ช่องโหว่ในหน้าจำลอง</title>
 <meta name="description" content="เลือกวิธีแก้ช่องโหว่ที่เจอบ่อย กด Deploy แล้วดูว่าหน้าเว็บเปลี่ยนไปอย่างไร ทุกอย่างเป็นภาพจำลองในเบราว์เซอร์">
 <link rel="icon" href="/assets/img/icon.svg">
-<script src="/assets/js/reflith.js?v=6"></script>
-<link rel="stylesheet" href="/assets/css/reflith.css?v=6">
-<link rel="stylesheet" href="/assets/css/home.css?v=6">
-<link rel="stylesheet" href="/assets/css/lab.css?v=6">
-<link rel="stylesheet" href="/assets/css/style.css?v=6">
-<script defer src="/assets/js/lab.js?v=6"></script>
-<script defer src="/assets/js/app.js?v=6"></script>
+<script src="/assets/js/reflith.js?v=7"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=7">
+<link rel="stylesheet" href="/assets/css/home.css?v=7">
+<link rel="stylesheet" href="/assets/css/lab.css?v=7">
+<link rel="stylesheet" href="/assets/css/style.css?v=7">
+<script defer src="/assets/js/shop.js?v=7"></script>
+<script defer src="/assets/js/lab.js?v=7"></script>
+<script defer src="/assets/js/app.js?v=7"></script>
 </head>
 <body>
 <reflith-top></reflith-top>
@@ -33,9 +34,11 @@
 <section class="section" id="topics" style="padding-bottom:0"><div class="wrap"><h2>หัวข้อ</h2></div>
 <ul class="layers">
   <li class="on"><div class="wrap"><h3>หน้า error ตั้งต้นของ nginx</h3><p>เปิดลิงก์เสียแล้วเจอหน้าที่บอกชื่อและรุ่นของ web server</p><a class="btn" href="/fix/default-error-page/">ลองแก้</a></div></li>
-  <li><div class="wrap"><h3>เปิดเผยเวอร์ชันของ web server</h3><p>header บอกเลขรุ่นของ nginx หรือ Apache ทุกครั้งที่ตอบ</p><span>ยังไม่เปิด</span></div></li>
-  <li><div class="wrap"><h3>ไม่มี HSTS และ security headers</h3><p>เบราว์เซอร์ยังยอมเปิดเว็บผ่าน HTTP ที่ถูกดักอ่านได้</p><span>ยังไม่เปิด</span></div></li>
-  <li><div class="wrap"><h3>ยังเปิด TLS 1.0 และ 1.1</h3><p>รับการเชื่อมต่อด้วยโปรโตคอลที่เลิกใช้แล้ว</p><span>ยังไม่เปิด</span></div></li>
+  <li class="on"><div class="wrap"><h3>เว็บบอกเลขเวอร์ชันให้คนนอกรู้</h3><p>header บอกเลขรุ่นของ nginx, Apache หรือ PHP ทุกครั้งที่ตอบ</p><a class="btn" href="/fix/version-disclosure/">ลองแก้</a></div></li>
+  <li class="on"><div class="wrap"><h3>ไม่มี HSTS</h3><p>เบราว์เซอร์ยังยอมเปิดเว็บผ่าน HTTP ที่ถูกดักอ่านได้</p><a class="btn" href="/fix/hsts/">ลองแก้</a></div></li>
+  <li class="on"><div class="wrap"><h3>ไม่มี security headers</h3><p>เว็บอื่นเอาหน้าเราไปซ้อนได้ และ script ที่ถูกฝังมาทำงานได้</p><a class="btn" href="/fix/security-headers/">ลองแก้</a></div></li>
+  <li class="on"><div class="wrap"><h3>ยังเปิด TLS 1.0 และ 1.1</h3><p>รับการเชื่อมต่อด้วยโปรโตคอลที่เลิกใช้แล้ว</p><a class="btn" href="/fix/tls-old/">ลองแก้</a></div></li>
+  <li class="on"><div class="wrap"><h3>เข้าเว็บผ่าน IP ได้</h3><p>คนที่ไล่สแกน IP เจอเว็บเรา และรู้ชื่อโดเมนจากใบรับรอง</p><a class="btn" href="/fix/ip-access/">ลองแก้</a></div></li>
 </ul></section>
 </main>
 <footer class="stage credit" data-state="rock"><reflith-strata></reflith-strata><div class="wrap"><b>จัดทำโดยทีม CSIRT ของ Ecop</b><p>ร้านค้า โดเมน และผลลัพธ์ทั้งหมดในเว็บนี้เป็นเรื่องสมมติ เว็บนี้ไม่ได้ตรวจระบบจริง และไม่เก็บสิ่งที่คุณกด นอกจากโหมดสีที่จำไว้ในเบราว์เซอร์ของคุณเอง</p></div></footer>

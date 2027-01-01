@@ -4,7 +4,8 @@
 (() => {
 const pages = new Map(), topics = new Map(), scrolls = new Map();
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-let here = location.pathname, key = 0, last = 0, turn = 0;
+const spot = u => u.pathname + u.search;
+let here = spot(location), key = 0, last = 0, turn = 0;
 
 function page(path) {
   if (!pages.has(path)) pages.set(path, fetch(path).then(r => {
@@ -17,7 +18,7 @@ function page(path) {
 function topic(name) {
   if (!topics.has(name)) topics.set(name, new Promise((ok, bad) => {
     const s = document.createElement('script');
-    s.src = `/assets/js/topics/${name}.js?v=6`;
+    s.src = `/assets/js/topics/${name}.js?v=7`;
     s.onload = () => ok(window.TOPICS[name]);
     s.onerror = () => { topics.delete(name); bad(new Error(name)); };
     document.head.append(s);
@@ -29,20 +30,29 @@ async function load(path) {
   const lab = doc.querySelector('main[data-topic]');
   return {doc, data: lab && await topic(lab.dataset.topic)};
 }
+// ?fix=<วิธีแก้> เปิดหน้าแก้ไขที่ผลลัพธ์ของวิธีนั้นเลย
+const fixOf = url => new URLSearchParams(url.search).get('fix');
+function dropFix() {
+  if (!location.search) return;
+  history.replaceState(history.state, '', location.pathname + location.hash);
+  here = spot(location);
+}
 function mount(data) {
   const lab = document.querySelector('main[data-topic]');
-  if (lab) window.mountLab(lab, data);
+  if (lab) window.mountLab(lab, data, fixOf(location), dropFix);
 }
 
 const link = (a, b = new URL(a.href)) => b.origin === location.origin && !a.target && !a.hasAttribute('download') ? b : null;
 // เตรียมหน้าที่ลิงก์ไว้ล่วงหน้า กดแล้วจึงเปลี่ยนทันที
 function warm() {
   for (const a of document.querySelectorAll('a[href]')) {
-    const u = link(a); if (u && u.pathname !== here) load(u.pathname).catch(() => {});
+    const u = link(a); if (u && u.pathname !== location.pathname) load(u.pathname).catch(() => {});
   }
 }
 
 function settle(hash, y, smooth) {
+  // จอแคบผลอยู่ใต้ตัวเลือก ลิงก์ผลลัพธ์จึงเลื่อนลงไปให้
+  if (!hash && y == null && fixOf(location) && innerWidth <= 860) hash = '#stage';
   const el = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
   const behavior = smooth ? 'auto' : 'instant';
   if (y == null && el) el.scrollIntoView({behavior}); else scrollTo({top: y || 0, behavior});
@@ -54,7 +64,7 @@ async function show(url, y) {
   try { next = await load(url.pathname); } catch { location.assign(url); return; }
   if (me !== turn) return;
   const swap = () => {
-    here = url.pathname;
+    here = spot(url);
     document.title = next.doc.title;
     document.body.replaceChildren(...next.doc.body.children);
     mount(next.data);
@@ -74,20 +84,20 @@ document.addEventListener('click', e => {
   e.preventDefault();
   scrolls.set(key, scrollY);
   if (u.href !== location.href) history.pushState({key: key = ++last}, '', u);
-  if (u.pathname === here) { turn++; settle(u.hash, null, true); } else show(u);
+  if (spot(u) === here) { turn++; settle(u.hash, null, true); } else show(u);
 });
 addEventListener('popstate', e => {
   scrolls.set(key, scrollY);
   key = e.state?.key ?? 0;
   const u = new URL(location.href), y = scrolls.get(key);
-  if (u.pathname === here) { turn++; settle(u.hash, y); } else show(u, y);
+  if (spot(u) === here) { turn++; settle(u.hash, y); } else show(u, y);
 });
 
 history.scrollRestoration = 'manual';
 last = key = history.state?.key ?? 0;
 history.replaceState({key}, '');
 const lab = document.querySelector('main[data-topic]');
-if (lab) topic(lab.dataset.topic).then(mount);
-if (location.hash) settle(location.hash);
+if (lab) topic(lab.dataset.topic).then(data => { mount(data); settle(location.hash); });
+else if (location.hash) settle(location.hash);
 warm();
 })();
