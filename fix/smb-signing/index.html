@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>แชร์ไฟล์ไม่บังคับเซ็นข้อมูล: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="แชร์ไฟล์ไม่บังคับเซ็นข้อมูล คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=12"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=12">
+<link rel="stylesheet" href="/assets/css/home.css?v=12">
+<link rel="stylesheet" href="/assets/css/lab.css?v=12">
+<link rel="stylesheet" href="/assets/css/style.css?v=12">
+<script defer src="/assets/js/shop.js?v=12"></script>
+<script defer src="/assets/js/lab.js?v=12"></script>
+<script defer src="/assets/js/app.js?v=12"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>แชร์ไฟล์ไม่บังคับเซ็นข้อมูล</h1>
+      <p>เครื่องที่แชร์ไฟล์ยอมรับการเชื่อมต่อที่ไม่ได้เซ็นกำกับ คนในวงแลนจึงเอาการ login ของพนักงานไปใช้กับเครื่องนี้ต่อได้ (NTLM relay)</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กในวงแลนของคุณ</h2>
+      <div class="command"><code>nmap --script smb2-security-mode -p 445 10.0.0.0/24</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">| smb2-security-mode:
+|   3:1:1:
+|_    Message signing enabled <mark>but not required</mark></pre>
+      <p>ที่ต้องการคือ enabled and required ถ้าเป็น but not required แปลว่ายังส่งต่อได้</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>Windows Server หลายรุ่นและ Samba บังคับเซ็นเฉพาะ domain controller ตั้งแต่ติดตั้ง เครื่องอื่นต้องเปิดเอง</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>เข้าเครื่องแชร์ไฟล์ในชื่อพนักงานโดยไม่ต้องรู้รหัส</li><li>ถ้าคนที่โดนเป็นผู้ดูแล อาจยึดเครื่องได้ทั้งเครื่อง</li></ul><p class="soft">คนโจมตีต้องอยู่ในวงแลนก่อน เป็นเรื่องที่เจอบ่อยมากในการทดสอบภายใน</p></section>
+    <section><h2>แก้ยังไง</h2><p>บังคับเซ็นทั้งฝั่งที่แชร์และฝั่งที่ไปต่อ ผ่าน Group Policy หรือ smb.conf</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/924.html">CWE-924 Improper Enforcement of Message Integrity During Transmission in a Communication Channel</a></dd></div>
+    <div><dt>คู่มือ</dt><dd><a href="https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing">Control SMB signing behavior (Microsoft)</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="smb-signing"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

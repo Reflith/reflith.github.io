@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>โฟลเดอร์โชว์รายชื่อไฟล์: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="โฟลเดอร์โชว์รายชื่อไฟล์ คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=12"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=12">
+<link rel="stylesheet" href="/assets/css/home.css?v=12">
+<link rel="stylesheet" href="/assets/css/lab.css?v=12">
+<link rel="stylesheet" href="/assets/css/style.css?v=12">
+<script defer src="/assets/js/shop.js?v=12"></script>
+<script defer src="/assets/js/lab.js?v=12"></script>
+<script defer src="/assets/js/app.js?v=12"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>โฟลเดอร์โชว์รายชื่อไฟล์</h1>
+      <p>เปิดโฟลเดอร์ที่ไม่มีหน้า index แล้วเห็นชื่อไฟล์ทั้งหมด คนนอกจึงเลือกโหลดไฟล์ที่เราไม่ได้ตั้งใจเปิดได้</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>curl -s https://your-domain.example/files/ | grep -i "index of"</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">&lt;h1&gt;<mark>Index of /files/</mark>&lt;/h1&gt;</pre>
+      <p>ถ้าเห็นคำว่า Index of แปลว่ายังเปิดอยู่ ลองกับโฟลเดอร์อื่นด้วย เช่น /uploads/ /backup/ และ /assets/</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>มีคนเปิดไว้ให้ทีมโหลดไฟล์สะดวก หรือ Apache เปิดมาตั้งแต่ติดตั้ง แล้วไม่มีใครปิดก่อนขึ้นเครื่องจริง</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>เจอไฟล์สำรอง ไฟล์ส่งออกข้อมูลลูกค้า หรือไฟล์ตั้งค่า</li><li>เห็นโครงสร้างของเว็บ เอาไปหาทางเข้าอื่น</li></ul><p class="soft">ถ้าในโฟลเดอร์มีแต่ไฟล์ที่ตั้งใจแจก ผลเสียจะน้อย</p></section>
+    <section><h2>แก้ยังไง</h2><p>ปิดการโชว์รายชื่อทั้งเว็บ และย้ายไฟล์ที่ไม่ควรแจกออกจากโฟลเดอร์ของเว็บ</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/548.html">CWE-548 Exposure of Information Through Directory Listing</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/">A01 Broken Access Control</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/02-Configuration_and_Deployment_Management_Testing/02-Test_Application_Platform_Configuration">WSTG-CONF-02 Application Platform Configuration</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="directory-listing"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>ใบรับรอง HTTPS หมดอายุ: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="ใบรับรอง HTTPS หมดอายุ คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=12"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=12">
+<link rel="stylesheet" href="/assets/css/home.css?v=12">
+<link rel="stylesheet" href="/assets/css/lab.css?v=12">
+<link rel="stylesheet" href="/assets/css/style.css?v=12">
+<script defer src="/assets/js/shop.js?v=12"></script>
+<script defer src="/assets/js/lab.js?v=12"></script>
+<script defer src="/assets/js/app.js?v=12"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>ใบรับรอง HTTPS หมดอายุ</h1>
+      <p>ใบรับรองเลยวันหมดอายุแล้ว ลูกค้าจึงเจอหน้าคำเตือนแทนหน้าเว็บ และแยกไม่ออกว่าเป็นเว็บจริงหรือเว็บปลอม</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>echo | openssl s_client -connect your-domain.example:443 2&gt;/dev/null | openssl x509 -noout -enddate</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">notAfter=<mark>Dec 15 00:00:00 2026 GMT</mark></pre>
+      <p>ถ้าวันที่ผ่านไปแล้วแปลว่าหมดอายุ ถ้าเหลือไม่ถึง 30 วันให้รีบต่อ เช็กทุกโดเมนย่อยด้วย</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>ต่ออายุด้วยมือ แล้วคนที่จำวันได้ย้ายงานหรือลืม เว็บย่อยและเครื่องทดสอบมักหลุดก่อน</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>ลูกค้าชินกับการกดข้ามคำเตือน แล้วกดข้ามตอนโดนดักจริงๆ</li><li>แอปมือถือและระบบที่เรียก API จะต่อไม่ได้ทันที</li></ul><p class="soft">ส่วนใหญ่เสียหายเพราะเว็บใช้ไม่ได้ มากกว่าเพราะโดนโจมตี</p></section>
+    <section><h2>แก้ยังไง</h2><p>ใช้ใบรับรองที่ต่ออายุเอง และตั้งแจ้งเตือนเมื่อใกล้หมด</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd>ไม่มีรหัสที่ตรงตัว</dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/">A04 Cryptographic Failures</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/09-Testing_for_Weak_Cryptography/01-Testing_for_Weak_Transport_Layer_Security">WSTG-CRYP-01 Weak Transport Layer Security</a></dd></div>
+    <div><dt>คู่มือ</dt><dd><a href="https://certbot.eff.org/">Certbot</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="cert-expired"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

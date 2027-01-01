@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>ใครก็วางไฟล์บนเว็บได้ผ่าน PUT: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="ใครก็วางไฟล์บนเว็บได้ผ่าน PUT คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=12"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=12">
+<link rel="stylesheet" href="/assets/css/home.css?v=12">
+<link rel="stylesheet" href="/assets/css/lab.css?v=12">
+<link rel="stylesheet" href="/assets/css/style.css?v=12">
+<script defer src="/assets/js/shop.js?v=12"></script>
+<script defer src="/assets/js/lab.js?v=12"></script>
+<script defer src="/assets/js/app.js?v=12"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>ใครก็วางไฟล์<span class="nw">บนเว็บได้</span>ผ่าน PUT</h1>
+      <p>web server รับคำสั่ง PUT และ DELETE โดยไม่ต้อง login คนนอกจึงวางหน้าเว็บปลอมหรือลบไฟล์ของเราได้</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>curl -si -X PUT -d test https://your-domain.example/files/test.txt</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่"><mark>HTTP/1.1 201 Created</mark></pre>
+      <p>ถ้าได้ 201 หรือ 204 แปลว่าวางไฟล์ได้จริง ให้ลบ test.txt ออกด้วย ถ้าได้ 405, 403 หรือ 401 ถือว่าปลอดภัย</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>มีคนเปิด WebDAV ไว้ให้ทีมส่งไฟล์ขึ้นเว็บ แล้วไม่ได้ตั้งให้ login หรือเลิกใช้แล้วไม่ได้ปิด</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>วางหน้าหลอกเอารหัสหรือเลขบัตรบนโดเมนของเรา</li><li>วางไฟล์ที่รันได้ แล้วยึดเครื่อง ถ้าโฟลเดอร์นั้นรันโค้ด</li><li>ลบหรือทับไฟล์ของเว็บ</li></ul><p class="soft">API แบบ REST ใช้ PUT และ DELETE เป็นปกติ ถ้าต้อง login ก่อน ไม่ถือว่าเป็นช่องโหว่</p></section>
+    <section><h2>แก้ยังไง</h2><p>ปิด WebDAV ถ้าไม่ได้ใช้ ถ้ายังต้องใช้ ให้ login ก่อนทุกคำสั่งที่แก้ไฟล์</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/306.html">CWE-306 Missing Authentication for Critical Function</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A07_2025-Authentication_Failures/">A07 Authentication Failures</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/02-Configuration_and_Deployment_Management_Testing/06-Test_HTTP_Methods">WSTG-CONF-06 HTTP Methods</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="http-put"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

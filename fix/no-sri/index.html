@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>โหลด script จากที่อื่นโดยไม่ตรวจไฟล์: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="โหลด script จากที่อื่นโดยไม่ตรวจไฟล์ คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=12"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=12">
+<link rel="stylesheet" href="/assets/css/home.css?v=12">
+<link rel="stylesheet" href="/assets/css/lab.css?v=12">
+<link rel="stylesheet" href="/assets/css/style.css?v=12">
+<script defer src="/assets/js/shop.js?v=12"></script>
+<script defer src="/assets/js/lab.js?v=12"></script>
+<script defer src="/assets/js/app.js?v=12"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>โหลด script <span class="nw">จากที่อื่น</span>โดยไม่ตรวจไฟล์</h1>
+      <p>หน้าเว็บโหลด JavaScript จาก CDN ของคนอื่น โดยไม่ได้ตรวจว่าไฟล์ยังเหมือนเดิมไหม ถ้าที่นั่นโดนแก้ เว็บเราโดนไปด้วย</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>curl -s https://your-domain.example/ | grep -oE "&lt;script[^&gt;]+src=.https?://[^&gt;]+&gt;"</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">&lt;script src="<mark>https://cdn.example.net/jquery-3.7.1.min.js</mark>"&gt;</pre>
+      <p>แต่ละบรรทัดคือไฟล์ที่โหลดจากที่อื่น ถ้าไม่มีคำว่า integrity ต่อท้าย แปลว่าเบราว์เซอร์จะรันโดยไม่ตรวจ</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>คัดลอก tag จากหน้าเว็บของ library มาวางตั้งแต่เริ่มทำ แล้วไม่ได้กลับมาดูอีก</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>ขโมยเลขบัตรและรหัสผ่านจากหน้าเว็บของเรา</li><li>กระทบทุกเว็บที่ใช้ไฟล์นั้นพร้อมกัน เคยเกิดกับ polyfill.io ในปี 2024</li></ul><p class="soft">โอกาสเกิดน้อย แต่ถ้าเกิดจะโดนลูกค้าทุกคนที่เปิดหน้านั้น</p></section>
+    <section><h2>แก้ยังไง</h2><p>เก็บไฟล์ไว้ในเว็บของเรา หรือใส่ integrity ให้เบราว์เซอร์ตรวจก่อนรัน</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/353.html">CWE-353 Missing Support for Integrity Check</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A08_2025-Software_or_Data_Integrity_Failures/">A08 Software or Data Integrity Failures</a></dd></div>
+    <div><dt>คู่มือ</dt><dd><a href="https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity">Subresource Integrity (MDN)</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="no-sri"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>
