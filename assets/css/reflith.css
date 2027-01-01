@@ -93,23 +93,26 @@ reflith-strata{display:contents}
 .option:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
 .option input{width:20px;height:20px;margin:0;accent-color:var(--ink);outline:0}
 .option b{display:block;color:var(--ink);font:600 17px/1.45 var(--head)}.option span{font-size:15px;line-height:1.5;color:var(--soft)}
+.best{display:inline-block;margin-left:4px;padding:2px 8px;border-radius:5px;background:#0a7a57;color:#fff;font:600 13px/1.4 var(--head);vertical-align:1px}
 .tag{font:600 14px/1.3 var(--head);color:var(--soft)}.tag.partial{color:var(--partial-t)}.tag.fixed{color:var(--fixed-t)}
 
 /* เบราว์เซอร์จำลองพร้อมผลตรวจ */
-.browser{background:var(--raised);color:var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 2px 0 rgb(0 0 0/.18),0 18px 40px -18px rgb(0 0 0/.5)}
+.browser{container-type:inline-size;background:var(--raised);color:var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 2px 0 rgb(0 0 0/.18),0 18px 40px -18px rgb(0 0 0/.5)}
 .browser .bar{display:flex;align-items:center;gap:7px;padding:7px 10px;background:var(--chrome)}
 .browser .bar i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--soft);opacity:.6}
 .browser .url{flex:1;margin-left:4px;background:var(--url);border-radius:6px;padding:3px 10px;font:13px/1.6 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container (max-width:320px){.browser .bar i{display:none}.browser .url{margin:0;font-size:12px}}
 .browser .view{position:relative;height:clamp(200px,34svh,320px)}
 .browser iframe{display:block;width:100%;height:100%;border:0;background:#fff;color-scheme:light;transition:opacity .25s}
+.browser pre{margin:0;height:100%;overflow:auto;padding:12px 14px;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;transition:opacity .25s}.browser pre:focus-visible{outline-color:var(--focus);outline-offset:-3px}
 .browser .view::after{content:"";position:absolute;inset:0 auto auto 0;height:4px;width:0;background:var(--m,var(--vuln))}
-.browser .loading iframe{opacity:0}.browser .loading::after{width:100%;transition:width .6s}
+.browser .loading>*{opacity:0}.browser .loading::after{width:100%;transition:width .6s}
 .verdict{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);font:600 16px/1.45 var(--head);min-height:68px}
 .verdict svg{flex:none;width:24px;height:24px}
 
 /* console และไฟล์ */
 .console{margin:0;height:154px;background:var(--code);color:#c4c8ba;border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto}
-.console .hint{font-family:var(--body);font-size:15px}.console .cmd{color:#fff}.console .ok{color:#7fe0b2}
+.console .hint{font-family:var(--body);font-size:15px}.console .cmd{color:#fff}.console .ok{color:#7fe0b2}.console .cut{color:#ff9c86}
 .file,.command{background:var(--code);color:#e9ebed;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .file header{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;padding:0 6px;background:var(--code2)}
 .file header button{background:none;border:0;min-height:44px;padding:0 10px;cursor:pointer;color:#b4b9a8;font:14px var(--mono);border-bottom:3px solid transparent;border-radius:0}
@@ -117,19 +120,20 @@ reflith-strata{display:contents}
 .file header .copy{margin-left:auto;color:#fff;font:600 14px var(--head)}
 .file pre{margin:0;padding:10px 0;overflow:auto;max-height:380px;font-size:13.5px;line-height:1.65}
 .file pre span{display:block;width:max-content;min-width:100%;padding:0 16px 0 30px;position:relative}
+.file pre .cut{color:#ffb3a2;text-decoration:line-through;text-decoration-color:#a3452f}.file pre .cut::before{content:"-";position:absolute;left:12px}
 .file pre .add{background:#0d4a35;color:#d6ffe9}.file pre .add::before{content:"+";position:absolute;left:12px}
 .command{display:flex;align-items:stretch;margin-top:8px}
 .command code{flex:1;padding:11px 14px;font-size:13.5px}
 .command button{flex:none;border:0;background:var(--code2);color:#fff;padding:0 14px;min-height:44px;font:600 14px var(--head);cursor:pointer}
 .file :focus-visible,.command :focus-visible{outline-color:#fff;outline-offset:-3px}
 .output{margin:0;padding:12px 16px;background:var(--raised);border:1px solid var(--line);border-radius:8px;font-size:13.5px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
-.output mark{background:#c5371b;color:#fff;border-radius:3px;padding:0 3px}
+.output mark,.browser mark{background:#c5371b;color:#fff;border-radius:3px;padding:0 3px}
 
 /* รายการแบบชั้นหิน: แต่ละแถวคือหนึ่งชั้น ยิ่งลึกยิ่งกลืนกับพื้น */
 .layers{list-style:none;margin:0;padding:0}
 .layers li{background:color-mix(in oklab,var(--raised) var(--k,100%),var(--bg));border-top:1px solid var(--line)}
 .layers li:nth-child(2){--k:70%}.layers li:nth-child(3){--k:42%}.layers li:nth-child(n+4){--k:16%}
-.layers li.on{border-top:3px solid var(--vuln)}
+.layers li.on{border-top:3px solid var(--vuln)}.layers li.on+li.on{border-top:1px solid var(--line)}
 .layers .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 110px;gap:4px 28px;align-items:center;padding-block:20px}
 .layers .wrap>:last-child{justify-self:end}.layers li:not(.on){color:var(--soft)}
 

@@ -8,13 +8,14 @@
 <meta name="description" content="สี ฟอนต์ และชิ้นส่วนที่ทุกหน้าใช้ร่วมกัน">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/img/icon.svg">
-<script src="/assets/js/reflith.js?v=6"></script>
-<link rel="stylesheet" href="/assets/css/reflith.css?v=6">
-<link rel="stylesheet" href="/assets/css/home.css?v=6">
-<link rel="stylesheet" href="/assets/css/lab.css?v=6">
-<link rel="stylesheet" href="/assets/css/style.css?v=6">
-<script defer src="/assets/js/lab.js?v=6"></script>
-<script defer src="/assets/js/app.js?v=6"></script>
+<script src="/assets/js/reflith.js?v=7"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=7">
+<link rel="stylesheet" href="/assets/css/home.css?v=7">
+<link rel="stylesheet" href="/assets/css/lab.css?v=7">
+<link rel="stylesheet" href="/assets/css/style.css?v=7">
+<script defer src="/assets/js/shop.js?v=7"></script>
+<script defer src="/assets/js/lab.js?v=7"></script>
+<script defer src="/assets/js/app.js?v=7"></script>
 </head>
 <body>
 <reflith-top></reflith-top>
@@ -41,14 +42,14 @@
 <section class="demo"><div><h3>หัวขั้นตอน</h3><p class="soft">ใส่ <code>now</code> ให้ขั้นที่ต้องทำตอนนี้</p><pre class="output">&lt;p class=&quot;step now&quot;&gt;&lt;i&gt;1&lt;/i&gt;เลือกวิธีแก้&lt;/p&gt;
 &lt;p class=&quot;step&quot;&gt;&lt;i&gt;2&lt;/i&gt;กด Deploy&lt;/p&gt;</pre></div><div class="show"><p class="step now"><i>1</i>เลือกวิธีแก้</p>
 <p class="step"><i>2</i>กด Deploy</p></div></section>
-<section class="demo"><div><h3>ตัวเลือก</h3><p class="soft">ป้ายด้านขวาใช้ <code>tag</code> กับ partial หรือ fixed</p><pre class="output">&lt;label class=&quot;option&quot;&gt;
+<section class="demo"><div><h3>ตัวเลือก</h3><p class="soft">ป้ายด้านขวาใช้ <code>tag</code> กับ partial หรือ fixed ส่วนวิธีที่แนะนำใส่ <code>best</code></p><pre class="output">&lt;label class=&quot;option&quot;&gt;
   &lt;input type=&quot;radio&quot; name=&quot;a&quot; checked&gt;
-  &lt;span&gt;&lt;b&gt;ซ่อนแค่เลขเวอร์ชัน&lt;/b&gt;เพิ่มบรรทัดเดียว&lt;/span&gt;
-  &lt;em class=&quot;tag partial&quot;&gt;แก้ได้บางส่วน&lt;/em&gt;
+  &lt;span&gt;&lt;b&gt;ทำหน้า error ของเราเอง &lt;em class=&quot;best&quot;&gt;แนะนำ&lt;/em&gt;&lt;/b&gt;เขียนหน้า 404 เอง&lt;/span&gt;
+  &lt;em class=&quot;tag fixed&quot;&gt;แก้แล้ว&lt;/em&gt;
 &lt;/label&gt;</pre></div><div class="show"><label class="option">
   <input type="radio" name="a" checked>
-  <span><b>ซ่อนแค่เลขเวอร์ชัน</b>เพิ่มบรรทัดเดียว</span>
-  <em class="tag partial">แก้ได้บางส่วน</em>
+  <span><b>ทำหน้า error ของเราเอง <em class="best">แนะนำ</em></b>เขียนหน้า 404 เอง</span>
+  <em class="tag fixed">แก้แล้ว</em>
 </label></div></section>
 <section class="demo"><div><h3>เบราว์เซอร์จำลอง</h3><p class="soft">ใส่หน้าเว็บใน <code>view</code> และผลตรวจใน <code>verdict</code></p><pre class="output">&lt;div class=&quot;browser&quot;&gt;
   &lt;div class=&quot;bar&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;

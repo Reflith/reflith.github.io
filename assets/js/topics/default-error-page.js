@@ -1,7 +1,7 @@
 /* หัวข้อ: หน้า error ตั้งต้นของ nginx
    เนื้อ response ของ nginx ในไฟล์นี้คัดจากการรัน nginx/1.24.0 (Ubuntu) จริงด้วย config ชุดเดียวกัน */
 (() => {
-const host = 'shop.example.com';
+const {host, home} = window.SHOP;
 const ver = 'nginx/1.24.0 (Ubuntu)';
 const reason = {200: 'OK', 302: 'Moved Temporarily', 404: 'Not Found', 502: 'Bad Gateway'};
 
@@ -31,19 +31,6 @@ ${link}
 const p404 = page('ไม่พบหน้านี้', 'ไม่พบหน้าที่คุณเปิด', 'ลิงก์อาจเก่าหรือพิมพ์ผิด', '<a href="/">กลับไปหน้าแรกของร้าน</a>');
 const p50x = page('ระบบขัดข้อง', 'ระบบขัดข้องชั่วคราว', 'ทีมงานกำลังแก้ไข ลองใหม่อีกครั้งในไม่กี่นาที', '<a href="/">กลับไปหน้าแรกของร้าน</a>');
 
-const home = `<!doctype html><html lang="th"><meta charset="utf-8"><title>ร้านแก้วดินเผา</title>
-<style>body{margin:0;font-family:sans-serif;color:#2b2622;background:#fbf3e4}
-header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#8a3b12;color:#fff;font-weight:bold}
-main{padding:16px 20px}h1{font-size:22px;margin:0 0 12px}a{color:inherit}
-ul{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 12px;padding:0;list-style:none;font-size:14px}
-svg{display:block;width:100%;height:84px;background:#efdfc3;border-radius:6px;margin-bottom:6px}p{margin:0;font-size:14px}</style>
-<header>ร้านแก้วดินเผา<a href="/orders">คำสั่งซื้อ</a></header>
-<main><h1>แก้วปั้นมือ ส่งทั่วไทย</h1><ul>
-<li><svg viewBox="0 0 100 60"><path d="M36 14h24v28q0 6-6 6H42q-6 0-6-6z" fill="#b5562a"/><path d="M60 20h6q6 0 6 8t-6 8h-6" fill="none" stroke="#b5562a" stroke-width="4"/></svg>แก้วหู</li>
-<li><svg viewBox="0 0 100 60"><path d="M34 12h32l-5 36H39z" fill="#5d7a6c"/></svg>แก้วทรงสูง</li>
-<li><svg viewBox="0 0 100 60"><path d="M28 24h44q0 24-22 24T28 24z" fill="#d79b3c"/></svg>ถ้วยชา</li></ul>
-<p><a href="/old-promo">ดูโปรโมชันปีที่แล้ว</a></p></main></html>`;
-
 const base = [
   'server {', '    listen 443 ssl;', `    server_name ${host};`, '    root /var/www/shop;', '',
   '    location /orders {', '        proxy_pass http://127.0.0.1:3000;', '    }', '}'];
@@ -62,6 +49,7 @@ const conf = add => [...base.slice(0, 4), ...(add.length ? ['', ...add.map(l => 
     ['มี error_page อยู่ใน location แล้ว', 'บล็อกนั้นจะไม่รับค่าจาก <code>server { }</code> ต้องเพิ่มในบล็อกนั้นเอง'],
     ['คำว่า nginx ยังอยู่ใน header', '<code>server_tokens off;</code> ซ่อนแค่เลขรุ่น ถ้าต้องการเอาชื่อออกด้วย ต้องใช้โมดูลเสริมหรือ nginx รุ่นเสียเงิน']],
   host,
+  run: window.SHOP.nginx,
   // สองสถานการณ์ที่โชว์คู่กันตลอด
   paths: [{path: '/old-promo', label: 'มีคนเปิดลิงก์เสีย'}, {path: '/orders', label: 'ระบบหลังบ้านล่ม'}],
   before: {text: 'ทั้งสองหน้าบอกคนโจมตีว่าใช้ nginx 1.24.0 บน Ubuntu',
@@ -81,7 +69,7 @@ const conf = add => [...base.slice(0, 4), ...(add.length ? ['', ...add.map(l => 
        '    server_tokens off;',
        '    error_page 404 = @home;',
        '    location @home { return 302 /; }'])}]},
-    {id: 'custom', title: 'ทำหน้า error ของเราเอง',
+    {id: 'custom', best: true, title: 'ทำหน้า error ของเราเอง',
      note: 'เขียนหน้า 404 และ 50x เอง แล้วให้ nginx ส่งหน้านั้นแทน',
      result: 'ผู้ใช้เห็นหน้าของเราเองทั้งสองกรณี',
      see: {'/old-promo': ['ok', 'เป็นหน้าของเราเอง'], '/orders': ['ok', 'เป็นหน้าของเราเอง']},
