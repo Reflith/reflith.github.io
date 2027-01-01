@@ -7,35 +7,29 @@
 <title>แก้หน้า error ตั้งต้นของ nginx</title>
 <meta name="description" content="ลองแก้หน้า error ตั้งต้นของ nginx 3 วิธี แล้วดูผลก่อนและหลังในหน้าจำลอง">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M0 0h32v16H0z' fill='%23d3321a'/%3E%3Cpath d='M0 16h32v16H0z' fill='%230a7a53'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/site.css?v=2">
+<link rel="stylesheet" href="/assets/site.css?v=3">
 </head>
 <body class="lab">
-<header class="wrap top"><a href="/">หัวข้อทั้งหมด</a><ol class="steps" id="steps" aria-label="ขั้นตอน"><li>เจอ</li><li>แก้</li><li>ดูผล</li></ol></header>
+<header class="wrap top"><a href="/">หัวข้อทั้งหมด</a></header>
 <main>
-<section class="stage" id="stage" data-scene="1"><div class="wrap scene" style="width:100%">
-  <div class="say"><h1 id="title" tabindex="-1"></h1><p id="text" role="status"></p></div>
-  <div class="see">
-    <div class="browser">
-      <div class="bar"><i></i><i></i><i></i><div class="url" id="url"></div></div>
-      <div class="view" id="view">
-        <iframe id="after" title="หน้าเว็บจำลอง" sandbox="allow-same-origin"></iframe>
-        <iframe id="before" title="หน้าเว็บก่อนแก้" sandbox inert data-in="3" hidden></iframe>
-        <input type="range" id="slide" min="0" max="100" value="0" aria-label="เทียบก่อนและหลังแก้" autocomplete="off" data-in="3" hidden>
-        <div class="knob" data-in="3" hidden><span>ลากเทียบก่อนแก้</span></div>
-        <pre class="run" id="run" role="log" aria-label="console จำลอง" hidden></pre>
-      </div>
-    </div>
-    <div class="when" id="when" role="group" aria-label="สถานการณ์" data-in="3" hidden></div>
-  </div>
-  <div class="do">
-    <button class="btn ghost" type="button" id="tell" data-in="1">ดูเฉลย</button>
-    <div class="picks" id="picks" data-in="2" hidden></div>
-    <div data-in="3" hidden><ul class="checks" id="checks"></ul>
-      <div class="acts"><button class="btn" type="button" id="again">ลองวิธีอื่น</button><button class="btn" type="button" id="use">ดูคำสั่งไปใช้จริง</button></div></div>
-  </div>
-</div></section>
+<div class="bench">
+<section class="work" aria-label="แก้ไข">
+  <h1>หน้า error ตั้งต้นของ nginx</h1>
+  <p>เลือกวิธีแก้ กด Deploy แล้วดูว่าหน้าเว็บเปลี่ยนไปอย่างไร</p>
+  <fieldset id="opts"><legend class="num now" id="n1"><i>1</i>เลือกวิธีแก้</legend></fieldset>
+  <h2 class="num" id="n2"><i>2</i>กด Deploy</h2>
+  <button class="btn" type="button" id="deploy" disabled>Deploy</button>
+  <pre class="run" id="run" tabindex="0" role="log" aria-label="บรรทัดที่เพิ่มและ console จำลอง"></pre>
+</section>
+<section class="stage" id="stage" data-state="vuln" aria-label="ผล">
+  <p class="num" id="n3"><i>3</i>ดูผล</p>
+  <div role="status"><h2 id="state"></h2><p class="why" id="why"></p></div>
+  <div class="two" id="two"></div>
+  <a class="use" href="#take" id="use" hidden>เอาวิธีนี้ไปใช้กับเครื่องจริง</a>
+</section>
+</div>
 
-<div class="wrap take" id="take" data-in="3" hidden>
+<div class="wrap take" id="take" hidden>
 <section><h2>ไฟล์ที่ต้องแก้</h2>
   <div class="files">
     <header><div id="names"></div><button type="button" class="copy" id="copy">คัดลอก</button></header>
@@ -59,7 +53,7 @@
 </div>
 </main>
 <footer class="wrap foot">ร้านค้าและโดเมนในหน้านี้เป็นเรื่องสมมติ ผลลัพธ์จำลองจาก nginx 1.24.0 บน Ubuntu เครื่องของคุณอาจต่างไปตามรุ่นและ config เดิม</footer>
-<script src="/assets/topics/default-error-page.js?v=2"></script>
-<script src="/assets/lab.js?v=2"></script>
+<script src="/assets/topics/default-error-page.js?v=3"></script>
+<script src="/assets/lab.js?v=3"></script>
 </body>
 </html>
