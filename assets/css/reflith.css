@@ -49,9 +49,10 @@ button,input{font:inherit;color:inherit}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(20px,3vw,40px)}
 
 reflith-top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;max-width:1320px;margin-inline:auto;padding-inline:clamp(16px,3vw,40px)}
-reflith-top nav{display:flex;align-items:center;gap:20px;margin-left:auto}
+reflith-top nav{flex:1;display:flex;align-items:center;gap:20px}
 .logo{display:inline-flex;align-items:center;gap:10px;font:700 22px/1 var(--head);text-decoration:none;padding:10px 0}.logo svg{width:26px;height:26px}
 .theme{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer;font:600 15px/1 var(--head)}
+.tab{display:inline-flex;align-items:center;min-height:44px;margin-right:auto;padding:0 14px;border:1px solid var(--line);border-radius:8px;font:600 15px/1 var(--head);text-decoration:none;white-space:nowrap}.tab[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.tab:not([aria-current]):hover{background:var(--raised)}
 .theme:hover{background:var(--raised)}.theme svg{width:18px;height:18px}
 .foot{border-top:1px solid var(--line);padding-block:18px;color:var(--soft);font-size:14px}
 
@@ -150,5 +151,6 @@ reflith-strata{display:contents}
 
 @media(max-width:860px){.layers .wrap{grid-template-columns:minmax(0,1fr)}.layers .wrap>:last-child{justify-self:start}.layers .btn{margin-top:8px}}
 @media(max-width:520px){.verdict{min-height:0}}
-@media(max-width:400px){reflith-top nav{gap:12px}.theme{padding:0 10px}}
+@media(max-width:520px){reflith-top{gap:10px}reflith-top nav{gap:10px}.tab{padding:0 10px}.theme{justify-content:center;width:44px;padding:0}.theme span,.logo span{display:none}}
+@media(max-width:350px){reflith-top,reflith-top nav{gap:6px}reflith-top a{font-size:14px;white-space:nowrap}.tab{padding:0 6px}}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;scroll-behavior:auto!important}.leak path{animation:none;stroke-dashoffset:0}}

@@ -8,16 +8,17 @@ const home = new URL('../../', document.currentScript.src).href; // ลิงก
 const isLight = () => root.dataset.theme === 'light';
 try { if (localStorage.getItem('theme') === 'light') root.dataset.theme = 'light'; } catch {}
 
-const logo = `<a class="logo" href="${home}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9 16 2l13 7-1 4-12 1L4 12z" fill="var(--ink)"/><path d="M4 15l12 2 12-3-1 6-11 2-11-3z" fill="var(--vuln)"/><path d="M5 22l11 3 10-3-3 5-7 3-8-3z" fill="var(--soft)"/></svg>Reflith</a>`;
+const logo = `<a class="logo" href="${home}" aria-label="Reflith หน้าแรก"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9 16 2l13 7-1 4-12 1L4 12z" fill="var(--ink)"/><path d="M4 15l12 2 12-3-1 6-11 2-11-3z" fill="var(--vuln)"/><path d="M5 22l11 3 10-3-3 5-7 3-8-3z" fill="var(--soft)"/></svg><span>Reflith</span></a>`;
 const half = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>`;
 
 customElements.define('reflith-top', class extends HTMLElement {
   connectedCallback() {
-    const all = `<a href="${home}#topics">หัวข้อทั้งหมด</a>`, plain = this.hasAttribute('plain');
+    const all = `<a href="${home}#topics">หัวข้อทั้งหมด</a>`, plain = this.hasAttribute('plain'), at = home + 'catalog/';
+    const list = `<a class="tab" href="${at}"${location.origin + location.pathname === at ? ' aria-current="page"' : ''}>รายการช่องโหว่</a>`;
     this.setAttribute('role', 'banner');
-    this.innerHTML = `${plain ? all : logo}<nav aria-label="เมนู">${plain ? '' : all}<button type="button" class="theme">${half}<span></span></button></nav>`;
+    this.innerHTML = `${plain ? all : logo}<nav aria-label="เมนู">${list}${plain ? '' : all}<button type="button" class="theme" aria-label="">${half}<span></span></button></nav>`;
     const b = this.querySelector('.theme');
-    const label = () => document.querySelectorAll('.theme span').forEach(s => { s.textContent = isLight() ? 'โหมดมืด' : 'โหมดสว่าง'; });
+    const label = () => document.querySelectorAll('.theme span').forEach(s => { s.textContent = isLight() ? 'โหมดมืด' : 'โหมดสว่าง'; s.parentElement.ariaLabel = s.textContent; });
     label();
     b.onclick = () => {
       const light = !isLight();
