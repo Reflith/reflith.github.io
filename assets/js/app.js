@@ -18,7 +18,7 @@ function page(path) {
 function topic(name) {
   if (!topics.has(name)) topics.set(name, new Promise((ok, bad) => {
     const s = document.createElement('script');
-    s.src = `/assets/js/topics/${name}.js?v=9`;
+    s.src = `/assets/js/topics/${name}.js?v=10`;
     s.onload = () => ok(window.TOPICS[name]);
     s.onerror = () => { topics.delete(name); bad(new Error(name)); };
     document.head.append(s);
@@ -27,7 +27,7 @@ function topic(name) {
 }
 async function load(path) {
   const doc = new DOMParser().parseFromString(await page(path), 'text/html');
-  const lab = doc.querySelector('main[data-topic]');
+  const lab = doc.querySelector('[data-topic]');
   return {doc, data: lab && await topic(lab.dataset.topic)};
 }
 // ?fix=<วิธีแก้> เปิดหน้าแก้ไขที่ผลลัพธ์ของวิธีนั้นเลย
@@ -42,7 +42,7 @@ function setQuery(change) {
   here = spot(location);
 }
 function mount(data) {
-  const lab = document.querySelector('main[data-topic]');
+  const lab = document.querySelector('[data-topic]');
   if (lab) window.mountLab(lab, data, {fix: fixOf(location), on: new URLSearchParams(location.search).get('on') || system, setQuery});
 }
 
@@ -55,11 +55,14 @@ function warm() {
 }
 
 function settle(hash, y, smooth) {
-  // จอแคบผลอยู่ใต้ตัวเลือก ลิงก์ผลลัพธ์จึงเลื่อนลงไปให้
-  if (!hash && y == null && fixOf(location) && innerWidth <= 860) hash = '#stage';
-  const el = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
+  // ลิงก์ผลลัพธ์ข้ามคำอธิบายไปที่ตัวทดลองเลย จอแคบผลอยู่ใต้ตัวเลือกจึงเลื่อนลงไปถึงผล
+  if (!hash && y == null && fixOf(location)) hash = innerWidth <= 860 ? '#stage' : '#lab';
+  let el = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
+  // F5 ตอนดูไฟล์อยู่: ส่วนนั้นยังซ่อน ให้ไปที่ตัวทดลองแทน
+  if (el && !el.getClientRects().length) el = document.getElementById('lab');
   const behavior = smooth ? 'auto' : 'instant';
   if (y == null && el) el.scrollIntoView({behavior}); else scrollTo({top: y || 0, behavior});
+  if (y == null && el?.id === 'lab') el.querySelector('h2')?.focus({preventScroll: true});
 }
 
 async function show(url, y) {
@@ -72,9 +75,9 @@ async function show(url, y) {
     document.title = next.doc.title;
     document.body.replaceChildren(...next.doc.body.children);
     mount(next.data);
-    settle(url.hash, y);
     const h = document.querySelector('main h1');
     if (h) { h.tabIndex = -1; h.focus({preventScroll: true}); }
+    settle(url.hash, y);
     warm();
   };
   if (document.startViewTransition && !calm.matches) document.startViewTransition(swap).finished.catch(() => {});
@@ -100,7 +103,7 @@ addEventListener('popstate', e => {
 history.scrollRestoration = 'manual';
 last = key = history.state?.key ?? 0;
 history.replaceState({key}, '');
-const lab = document.querySelector('main[data-topic]');
+const lab = document.querySelector('[data-topic]');
 if (lab) topic(lab.dataset.topic).then(data => { mount(data); settle(location.hash); });
 else if (location.hash) settle(location.hash);
 warm();

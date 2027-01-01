@@ -4,21 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>แก้เว็บที่ไม่มี security headers</title>
-<meta name="description" content="ลองใส่ security headers 3 วิธี แล้วดูว่าเบราว์เซอร์ห้ามอะไรบ้างในหน้าจำลอง">
+<title>ไม่มี security headers: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="ไม่มี security headers คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
 <link rel="icon" href="/assets/img/icon.svg">
-<script src="/assets/js/reflith.js?v=9"></script>
-<link rel="stylesheet" href="/assets/css/reflith.css?v=9">
-<link rel="stylesheet" href="/assets/css/home.css?v=9">
-<link rel="stylesheet" href="/assets/css/lab.css?v=9">
-<link rel="stylesheet" href="/assets/css/style.css?v=9">
-<script defer src="/assets/js/shop.js?v=9"></script>
-<script defer src="/assets/js/lab.js?v=9"></script>
-<script defer src="/assets/js/app.js?v=9"></script>
+<script src="/assets/js/reflith.js?v=10"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=10">
+<link rel="stylesheet" href="/assets/css/home.css?v=10">
+<link rel="stylesheet" href="/assets/css/lab.css?v=10">
+<link rel="stylesheet" href="/assets/css/style.css?v=10">
+<script defer src="/assets/js/shop.js?v=10"></script>
+<script defer src="/assets/js/lab.js?v=10"></script>
+<script defer src="/assets/js/app.js?v=10"></script>
 </head>
 <body>
 <reflith-top plain></reflith-top>
-<main data-topic="security-headers"><noscript><p class="wrap section">หน้านี้ต้องเปิด JavaScript</p></noscript></main>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>ไม่มี security headers</h1>
+      <p>เบราว์เซอร์มีระบบป้องกันหลายอย่างที่เว็บต้องสั่งเปิดผ่าน header ถ้าไม่สั่ง เว็บอื่นเอาหน้าเราไปซ้อนได้ และ script ที่ถูกฝังมาทำงานได้</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>curl -sI https://your-domain.example/</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">HTTP/1.1 200 OK
+Content-Type: text/html
+<i class="miss">Content-Security-Policy</i>
+<i class="miss">X-Frame-Options</i>
+<i class="miss">X-Content-Type-Options</i>
+<i class="miss">Referrer-Policy</i></pre>
+      <p>เส้นประคือ header ที่ควรมีแต่ไม่เจอ ดูว่าผลของเว็บคุณขาดตัวไหนบ้าง</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>web server ไม่ได้ส่ง header กลุ่มนี้มาให้เอง เพราะแต่ละเว็บต้องเลือกว่าจะอนุญาตอะไร</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>เอาหน้าเราไปซ้อนใต้ปุ่มหลอก ให้ลูกค้ากดโดยไม่รู้ตัว (clickjacking)</li><li>ถ้าเว็บมีช่องให้ฝัง script จะไม่มีอะไรกั้นอีกชั้น</li></ul><p class="soft">header กลุ่มนี้เป็นเกราะชั้นที่สอง ถ้าเว็บมี XSS อยู่ ยังต้องแก้ที่โค้ดด้วย</p></section>
+    <section><h2>แก้ยังไง</h2><p>ใส่ header พื้นฐานก่อน แล้วเปิด CSP แบบ Report-Only ดูว่าไม่มีอะไรโดนบล็อกผิด จึงค่อยบังคับใช้</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE (เรื่องโดนซ้อนหน้า)</dt><dd><a href="https://cwe.mitre.org/data/definitions/1021.html">CWE-1021 Improper Restriction of Rendered UI Layers or Frames</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/">A02 Security Misconfiguration</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/11-Client-side_Testing/09-Testing_for_Clickjacking/">WSTG-CLNT-09 Clickjacking</a></dd></div>
+    <div><dt>ค่าที่แนะนำ</dt><dd><a href="https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html">OWASP HTTP Headers Cheat Sheet</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="security-headers"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
 <footer class="foot"><div class="wrap" id="foot"></div></footer>
 </body>
 </html>

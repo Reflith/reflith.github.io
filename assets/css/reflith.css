@@ -68,7 +68,7 @@ reflith-strata{display:contents}
 .strata{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 
 /* เปลี่ยนหน้า: ชั้นหินของหน้าเดิมเลื่อนไปเป็นชั้นหินของหน้าใหม่ */
-.hook .stage,.bench .stage,.msg{view-transition-name:rock}reflith-top{view-transition-name:top}.show reflith-top{view-transition-name:none}
+.hook .stage,.brief .stage,.msg{view-transition-name:rock}reflith-top{view-transition-name:top}.show reflith-top{view-transition-name:none}
 ::view-transition-group(*){animation-duration:.45s;animation-timing-function:cubic-bezier(.3,0,.1,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
 ::view-transition-old(rock),::view-transition-new(rock){height:100%;object-fit:cover;object-position:left top}
@@ -135,7 +135,7 @@ reflith-strata{display:contents}
 .layers li{background:color-mix(in oklab,var(--raised) var(--k,100%),var(--bg));border-top:1px solid var(--line)}
 .layers li:nth-child(2){--k:70%}.layers li:nth-child(3){--k:42%}.layers li:nth-child(n+4){--k:16%}
 .layers li.on{border-top:3px solid var(--vuln)}.layers li.on+li.on{border-top:1px solid var(--line)}
-.layers .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 110px;gap:4px 28px;align-items:center;padding-block:20px}
+.layers .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 156px;gap:4px 28px;align-items:center;padding-block:20px}
 .layers .wrap>:last-child{justify-self:end}.layers li:not(.on){color:var(--soft)}
 
 /* ลำดับงานและข้อควรระวัง */
