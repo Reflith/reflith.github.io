@@ -1,0 +1,127 @@
+/* หัวข้อ: หน้า error ตั้งต้นของ nginx
+   เนื้อ response ของ nginx ในไฟล์นี้คัดจากการรัน nginx/1.24.0 (Ubuntu) จริงด้วย config ชุดเดียวกัน */
+(() => {
+const host = 'shop.example.com';
+const ver = 'nginx/1.24.0 (Ubuntu)';
+const reason = {200: 'OK', 302: 'Moved Temporarily', 404: 'Not Found', 502: 'Bad Gateway'};
+
+// หน้า error ที่ nginx สร้างเอง (nginx ขึ้นบรรทัดใหม่ด้วย CRLF)
+const stock = (title, sig) => ['<html>', `<head><title>${title}</title></head>`, '<body>',
+  `<center><h1>${title}</h1></center>`, `<hr><center>${sig}</center>`, '</body>', '</html>', ''].join('\r\n');
+
+const page = (title, head, text, link) => `<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>${title}</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid;
+         place-content: center; text-align: center;
+         font-family: sans-serif; color: #2b2622;
+         background: #fbf3e4; padding: 0 24px }
+  h1 { font-size: 26px; margin: 0 0 8px }
+  p  { margin: 0 0 16px; line-height: 1.6 }
+  a  { color: #8a3b12; font-weight: bold }
+</style>
+<h1>${head}</h1>
+<p>${text}</p>
+${link}
+</html>
+`;
+const p404 = page('ไม่พบหน้านี้', 'ไม่พบหน้าที่คุณเปิด', 'ลิงก์อาจเก่าหรือพิมพ์ผิด', '<a href="/">กลับไปหน้าแรกของร้าน</a>');
+const p50x = page('ระบบขัดข้อง', 'ระบบขัดข้องชั่วคราว', 'ทีมงานกำลังแก้ไข ลองใหม่อีกครั้งในไม่กี่นาที', '<a href="/">กลับไปหน้าแรกของร้าน</a>');
+
+const home = `<!doctype html><html lang="th"><meta charset="utf-8"><title>ร้านแก้วดินเผา</title>
+<style>body{margin:0;font-family:sans-serif;color:#2b2622;background:#fbf3e4}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#8a3b12;color:#fff;font-weight:bold}
+main{padding:16px 20px}h1{font-size:22px;margin:0 0 12px}a{color:inherit}
+ul{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 12px;padding:0;list-style:none;font-size:14px}
+svg{display:block;width:100%;height:84px;background:#efdfc3;border-radius:6px;margin-bottom:6px}p{margin:0;font-size:14px}</style>
+<header>ร้านแก้วดินเผา<a href="/orders">คำสั่งซื้อ</a></header>
+<main><h1>แก้วปั้นมือ ส่งทั่วไทย</h1><ul>
+<li><svg viewBox="0 0 100 60"><path d="M36 14h24v28q0 6-6 6H42q-6 0-6-6z" fill="#b5562a"/><path d="M60 20h6q6 0 6 8t-6 8h-6" fill="none" stroke="#b5562a" stroke-width="4"/></svg>แก้วหู</li>
+<li><svg viewBox="0 0 100 60"><path d="M34 12h32l-5 36H39z" fill="#5d7a6c"/></svg>แก้วทรงสูง</li>
+<li><svg viewBox="0 0 100 60"><path d="M28 24h44q0 24-22 24T28 24z" fill="#d79b3c"/></svg>ถ้วยชา</li></ul>
+<p><a href="/old-promo">ดูโปรโมชันปีที่แล้ว</a></p></main></html>`;
+
+const base = [
+  'server {', '    listen 443 ssl;', `    server_name ${host};`, '    root /var/www/shop;', '',
+  '    location /orders {', '        proxy_pass http://127.0.0.1:3000;', '    }', '}'];
+const conf = add => [...base.slice(0, 4), ...(add.length ? ['', ...add.map(l => '+' + l)] : []), ...base.slice(4)];
+
+window.TOPIC = {
+  host,
+  paths: [
+    {path: '/old-promo', label: 'ลิงก์เสีย'},
+    {path: '/orders', label: 'ระบบหลังบ้านล่ม'},
+    {path: '/', label: 'หน้าแรก'}],
+  probe: '/old-promo',
+  base: {name: 'shop.conf', lines: conf([])},
+
+  options: [
+    {id: 'custom', title: 'ทำหน้า error ของเราเอง', best: true,
+     note: 'ผู้ใช้ได้หน้าที่อ่านรู้เรื่อง คนนอกไม่เห็นหน้าของ nginx',
+     files: [
+       {name: 'shop.conf', lines: conf([
+         '    server_tokens off;',
+         '    error_page 403 404 /404.html;',
+         '    error_page 500 502 503 504 /50x.html;',
+         '    location = /404.html { internal; }',
+         '    location = /50x.html { internal; }'])},
+       {name: '404.html', text: p404}, {name: '50x.html', text: p50x}],
+     before: ['sudo cp 404.html 50x.html /var/www/shop/']},
+    {id: 'redirect', title: 'พาลิงก์เสียกลับหน้าแรก',
+     note: 'ทำเร็ว แต่ผู้ใช้ไม่รู้ว่าลิงก์เสีย และ monitor จะไม่เห็น 404',
+     files: [{name: 'shop.conf', lines: conf([
+       '    server_tokens off;',
+       '    error_page 404 = @home;',
+       '    location @home { return 302 /; }'])}]},
+    {id: 'hide', title: 'ซ่อนแค่เลขเวอร์ชัน',
+     note: 'บรรทัดเดียวจบ แต่ยังเป็นหน้าตั้งต้น และยังเห็นคำว่า nginx',
+     files: [{name: 'shop.conf', lines: conf(['    server_tokens off;'])}]}],
+
+  // server จำลอง: รับวิธีแก้ที่ deploy อยู่ (null = ยังไม่แก้) กับ path แล้วตอบแบบเดียวกับ nginx
+  respond(opt, path) {
+    const sig = opt ? 'nginx' : ver;
+    let status = path === '/' ? 200 : path === '/orders' ? 502 : 404;
+    let body = status === 200 ? home : stock(`${status} ${reason[status]}`, sig);
+    const extra = [];
+    if (opt === 'custom' && status === 404) body = p404;
+    if (opt === 'custom' && status === 502) body = p50x;
+    if (opt === 'redirect' && status === 404) {
+      status = 302; body = stock('302 Found', sig); extra.push(['Location', `https://${host}/`]);
+    }
+    return {status, reason: reason[status], body, location: status === 302 ? '/' : null, headers: [
+      ['Server', sig], ['Content-Type', 'text/html'],
+      ['Content-Length', String(new TextEncoder().encode(body).length)], ...extra, ['Connection', 'keep-alive']]};
+  },
+
+  // ผลตรวจคำนวณจากสิ่งที่ server จำลองตอบจริง ไม่ได้เขียนคำตอบไว้ล่วงหน้า
+  checks(get) {
+    const bad = get('/old-promo'), down = get('/orders');
+    const isStock = r => /<center>nginx/.test(r.body), all = [bad, down, get('/')];
+    const leak = all.some(r => /nginx\/\d/.test(r.body + r.headers.join()));
+    return [
+      {ok: bad.status === 302 || !isStock(bad), name: 'ลิงก์เสียไม่ขึ้นหน้าตั้งต้น',
+       yes: 'คนที่เปิดลิงก์เสียไม่เจอหน้าของ nginx แล้ว', no: 'เปิดลิงก์เสียแล้วยังเจอหน้าที่ nginx สร้างให้'},
+      {ok: !isStock(down), name: 'ระบบล่มแล้วไม่ขึ้นหน้าตั้งต้น',
+       yes: 'ตอนระบบหลังบ้านล่ม ผู้ใช้เห็นหน้าของเราเอง', no: 'ลองกด “ระบบหลังบ้านล่ม” จะยังเจอหน้า 502 ของ nginx'},
+      {ok: !leak, name: 'ไม่บอกเลขเวอร์ชัน',
+       yes: 'หายไปทั้งในหน้าเว็บและ header', no: 'เอาเลขนี้ไปค้นช่องโหว่ที่มีคนเปิดเผยไว้แล้วได้ทันที'},
+      {ok: bad.status === 404, name: 'ลิงก์เสียยังตอบ 404',
+       yes: 'Google และระบบ monitor รู้ว่าหน้านี้ไม่มีจริง', no: `ตอบ ${bad.status} แทน จึงไม่มีใครรู้ว่าลิงก์เสีย`}];
+  },
+
+  // สิ่งที่คนนอกอ่านได้จาก response
+  seen(get) {
+    const rs = ['/old-promo', '/orders', '/'].map(get);
+    const at = re => { const b = rs.some(r => re.test(r.body)), h = rs.some(r => re.test(r.headers.join()));
+      return b && h ? 'ในหน้าเว็บและ header' : b ? 'ในหน้าเว็บ' : h ? 'ใน header เท่านั้น' : null; };
+    return [
+      {name: 'Web server', value: 'nginx', where: at(/nginx/)},
+      {name: 'เวอร์ชัน', value: '1.24.0', where: at(/nginx\/\d/)},
+      {name: 'ระบบปฏิบัติการ', value: 'Ubuntu', where: at(/Ubuntu/)}];
+  },
+  leaks: /nginx(?:\/[\d.]+ \(Ubuntu\))?/g
+};
+})();
