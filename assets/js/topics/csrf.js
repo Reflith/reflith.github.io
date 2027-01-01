@@ -3,6 +3,26 @@
 const {host, page, diff, code, topic} = window.SHOP;
 const ways = {
   token: {
+    next: [diff('app/email/route.js')`
+export async function POST(request) {
+  const session = await getSession();
+  const form = await request.formData();
++  if (!session.csrf || form.get('csrf') !== session.csrf)
++    return new Response(null, { status: 403 });`, diff('app/account/page.js')`
+<form method="post" action="/email">
++  <input type="hidden" name="csrf" value={session.csrf} />
+  <input name="email" />
+</form>`],
+    fastapi: [diff('routers/account.py')`
+@router.post('/email')
+-def change_email(email: Annotated[str, Form()], session: CurrentSession):
++def change_email(email: Annotated[str, Form()], csrf: Annotated[str, Form()], session: CurrentSession):
++    if not secrets.compare_digest(csrf, session.csrf):
++        raise HTTPException(403)`, diff('templates/account.html')`
+<form method="post" action="/email">
++  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <input name="email">
+</form>`],
     laravel: [diff('bootstrap/app.php')`
 ->withMiddleware(function (Middleware $middleware) {
 -    $middleware->preventRequestForgery(except: ['*']);
@@ -37,6 +57,12 @@ const ways = {
   <input name="email">
 </form>`]},
   samesite: {
+    next: [diff('app/login/route.js')`
+-(await cookies()).set('session', id, { httpOnly: true, secure: true, sameSite: 'none' });
++(await cookies()).set('session', id, { httpOnly: true, secure: true, sameSite: 'lax' });`],
+    fastapi: [diff('routers/login.py')`
+-response.set_cookie('session', session_id, httponly=True, secure=True, samesite='none')
++response.set_cookie('session', session_id, httponly=True, secure=True, samesite='lax')`],
     laravel: [diff('.env')`
 -SESSION_SAME_SITE=none
 +SESSION_SAME_SITE=lax`], express: [diff('app.js')`
@@ -46,8 +72,10 @@ const ways = {
 +server.servlet.session.cookie.same-site=lax`], aspnet: [diff('Program.cs')`
 -o.Cookie.SameSite = SameSiteMode.None;
 +o.Cookie.SameSite = SameSiteMode.Lax;`]}};
-const no = {laravel: '419 Page Expired', express: '403 Forbidden', spring: '403 Forbidden', aspnet: '400 Bad Request'};
+const no = {next: '403 Forbidden', fastapi: '403 Forbidden', laravel: '419 Page Expired', express: '403 Forbidden', spring: '403 Forbidden', aspnet: '400 Bad Request'};
 const trap = {
+  next: ['Server Action กับ Route Handler ไม่เหมือนกัน', 'Server Action เทียบ Origin กับ Host ให้เอง แต่ <code>route.js</code> ไม่ได้เช็กอะไรให้ ต้องใส่ token เอง'],
+  fastapi: ['FastAPI ไม่มี CSRF ให้ในตัว', 'ถ้าใช้ cookie ยืนยันตัวตนต้องทำเอง ส่วน API ที่ใช้ Bearer token ไม่ต้องมี'],
   laravel: ['ลูกค้าเจอ 419', 'เกิดตอนเปิดหน้าทิ้งไว้นานจน session หมดอายุ ให้พาไป login ใหม่พร้อมข้อความที่เข้าใจง่าย'],
   express: ['แพ็กเกจ <code>csurf</code> เลิกดูแลแล้ว', 'ใช้ตัวที่ยังดูแลอยู่ เช่น csrf-sync'],
   spring: ['<code>csrf().disable()</code> มาจากตัวอย่างในเน็ต', 'ปิดได้เฉพาะ API ที่ไม่ได้ใช้ cookie ยืนยันตัวตน'],

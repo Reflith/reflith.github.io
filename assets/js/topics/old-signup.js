@@ -3,6 +3,19 @@
 const {host, page, notFound, diff, code, madeUp} = window.SHOP;
 const form = page('<h1>สมัครสมาชิก</h1><label>อีเมล<i>someone@example.com</i></label><label>รหัสผ่าน<i>••••••••</i></label><span class="b">สมัคร</span><p style="margin-top:12px"><small>แบบเดิม ปี 2019 ไม่ต้องยืนยันอีเมล</small></p>');
 const routes = {
+  next: [diff('app/register-old/page.js')`
+-export default function RegisterOld() {
+-  return <OldForm />;
+-}`, diff('app/api/v1/register/route.js')`
+-export async function POST(request) {
+-  return oldRegister(await request.formData());
+-}`],
+  fastapi: [diff('routers/pages.py')`
+-@router.get('/register-old')
+-def register_old(request: Request):
+-    return templates.TemplateResponse(request, 'register-old.html')`, diff('main.py')`
+-app.include_router(v1.register, prefix='/api/v1')
+app.include_router(v2.register, prefix='/api/v2')`],
   laravel: [diff('routes/web.php')`
 -Route::view('/register-old', 'auth.register-old');
 Route::view('/register', 'auth.register');`, diff('routes/api.php')`
@@ -28,7 +41,7 @@ public String register() { return "register"; }`, diff('OldRegisterController.ja
 public IActionResult Register() => View();`, diff('OldRegisterController.cs')`
 -[ApiController, Route("/api/v1/register")]
 -public class OldRegisterController : ControllerBase { ... }`]};
-const find = {laravel: 'php artisan route:list | grep -iE "regis|signup"', express: 'grep -rniE "regis|signup" routes/', spring: 'grep -rniE "regis|signup" src/main/java | grep Mapping', aspnet: 'grep -rniE "regis|signup" --include=*.cs . | grep -E "Http|Route|Map"'};
+const find = {next: 'find app -name "page.*" -o -name "route.*" | grep -iE "regis|signup"', fastapi: 'grep -rniE "regis|signup" --include=*.py . | grep router', laravel: 'php artisan route:list | grep -iE "regis|signup"', express: 'grep -rniE "regis|signup" routes/', spring: 'grep -rniE "regis|signup" src/main/java | grep Mapping', aspnet: 'grep -rniE "regis|signup" --include=*.cs . | grep -E "Http|Route|Map"'};
 
 (window.TOPICS ??= {})['old-signup'] = Object.assign(P => {
   const respond = (opt, path) => {

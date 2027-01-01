@@ -2,10 +2,27 @@
 (() => {
 const {diff, code, topic} = window.SHOP;
 const say = {
+  next: ['return new Response(', ', { status: 401 });'], fastapi: ['raise HTTPException(401, ', ')'],
   laravel: ["return back()->withErrors(['email' => ", "]);"], express: ['return res.status(401).send(', ');'], spring: ['return ResponseEntity.status(401).body(', ');'], aspnet: ['return Results.Text(', ', statusCode: 401);']};
-const q = {laravel: "'", express: "'", spring: '"', aspnet: '"'};
+const q = {next: "'", fastapi: "'", laravel: "'", express: "'", spring: '"', aspnet: '"'};
 const ways = {
   same: {
+    next: [diff('app/login/route.js')`
++const DUMMY = await argon2.hash(crypto.randomUUID());
+-if (!user) return new Response('ไม่พบอีเมลนี้', { status: 404 });
+-if (!await argon2.verify(user.password, password))
+-  return new Response('รหัสผ่านผิด', { status: 401 });
++const ok = await argon2.verify(user?.password ?? DUMMY, password);
++if (!user || !ok) return new Response('อีเมลหรือรหัสผ่านไม่ถูกต้อง', { status: 401 });`],
+    fastapi: [diff('routers/login.py')`
++DUMMY = password_hash.hash(secrets.token_hex())
+-if user is None:
+-    raise HTTPException(404, 'ไม่พบอีเมลนี้')
+-if not password_hash.verify(password, user.password):
+-    raise HTTPException(401, 'รหัสผ่านผิด')
++ok = password_hash.verify(password, user.password if user else DUMMY)
++if user is None or not ok:
++    raise HTTPException(401, 'อีเมลหรือรหัสผ่านไม่ถูกต้อง')`],
     laravel: [diff('config/auth.php')`
 return [
 +    'dummy_hash' => '$2y$12$0GdIgm3pjQQUFnRjYbGBJ.adEM0cNSAmPghdNrdP22XUfA1wRE3c.',   // สร้างจาก Hash::make(Str::random())
@@ -40,9 +57,11 @@ $user = User::where('email', $request->email)->first();
 +var ok = hasher.VerifyHashedPassword(user, user?.Password ?? dummy, password) != Failed;
 +if (user == null || !ok)
 +    return Results.Text("อีเมลหรือรหัสผ่านไม่ถูกต้อง", statusCode: 401);`]}};
-const file = {laravel: 'LoginController.php', express: 'routes/login.js', spring: 'LoginController.java', aspnet: 'Program.cs'};
-const time = {laravel: ['0.203', '0.008'], express: ['0.038', '0.001'], spring: ['0.064', '0.002'], aspnet: ['0.055', '0.001']};
+const file = {next: 'app/login/route.js', fastapi: 'routers/login.py', laravel: 'LoginController.php', express: 'routes/login.js', spring: 'LoginController.java', aspnet: 'Program.cs'};
+const time = {next: ['0.038', '0.002'], fastapi: ['0.036', '0.001'], laravel: ['0.203', '0.008'], express: ['0.038', '0.001'], spring: ['0.064', '0.002'], aspnet: ['0.055', '0.001']};
 const trap = {
+  next: ['หลุดจาก status ด้วย', 'ข้อความเหมือนกันแต่ตอบ 404 กับ 401 ก็ยังแยกออก ต้องเหมือนกันทั้งหมด'],
+  fastapi: ['หลุดจาก status ด้วย', 'ข้อความเหมือนกันแต่ตอบ 404 กับ 401 ก็ยังแยกออก ต้องเหมือนกันทั้งหมด'],
   laravel: ['ใช้ <code>Auth::attempt()</code> อยู่แล้ว', 'Laravel หน่วงเวลาให้เท่ากันเอง ปัญหามักเกิดตอนเขียนการเช็กเอง'],
   express: ['หลุดจาก status ด้วย', 'ข้อความเหมือนกันแต่ตอบ 404 กับ 401 ก็ยังแยกออก ต้องเหมือนกันทั้งหมด'],
   spring: ['ใช้ <code>DaoAuthenticationProvider</code> อยู่แล้ว', 'Spring Security เทียบกับ hash หลอกให้เอง ปัญหามักเกิดตอนเขียนการเช็กเอง'],
@@ -62,5 +81,5 @@ topic('user-enum', code, P => ({
     const msg = same || opt === 'text' ? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' : opt === 'code' ? ['E102', 'E101'][i] : ['รหัสผ่านผิด', 'ไม่พบอีเมลนี้'][i];
     return {url: 'shop.example.com/login', bad: !same && (i === 1 || opt !== 'text'), text: `$ curl -d "email=${mail}" \\\n  -d "password=x" …/login\n\n${msg}\n\nใช้เวลา ${time[P.id][same ? 0 : i]} วินาที`, line: `${mail}: ${msg} (${time[P.id][same ? 0 : i]} วินาที)`};
   },
-  leaks: P.id === 'express' || P.id === 'aspnet' ? /ไม่พบอีเมลนี้|รหัสผ่านผิด|E10[12]|0\.001 วินาที/g : P.id === 'spring' ? /ไม่พบอีเมลนี้|รหัสผ่านผิด|E10[12]|0\.002 วินาที/g : /ไม่พบอีเมลนี้|รหัสผ่านผิด|E10[12]|0\.008 วินาที/g}));
+  leaks: /next|fastapi|express|aspnet/.test(P.id) ? /ไม่พบอีเมลนี้|รหัสผ่านผิด|E10[12]|0\.001 วินาที/g : P.id === 'spring' ? /ไม่พบอีเมลนี้|รหัสผ่านผิด|E10[12]|0\.002 วินาที/g : /ไม่พบอีเมลนี้|รหัสผ่านผิด|E10[12]|0\.008 วินาที/g}));
 })();

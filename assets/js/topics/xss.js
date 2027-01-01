@@ -3,6 +3,12 @@
 const {host, page, diff, code, topic} = window.SHOP;
 const ways = {
   escape: {
+    next: [diff('app/search/page.js')`
+-<p>ผลการค้นหา <span dangerouslySetInnerHTML={{ __html: q }} /></p>
++<p>ผลการค้นหา {q}</p>`],
+    fastapi: [diff('templates/search.html')`
+-<p>ผลการค้นหา {{ q|safe }}</p>
++<p>ผลการค้นหา {{ q }}</p>`],
     laravel: [diff('search.blade.php')`
 -<p>ผลการค้นหา {!! $q !!}</p>
 +<p>ผลการค้นหา {{ $q }}</p>`], express: [diff('search.ejs')`
@@ -13,6 +19,22 @@ const ways = {
 -<p>ผลการค้นหา @Html.Raw(Model.Q)</p>
 +<p>ผลการค้นหา @Model.Q</p>`]},
   csp: {
+    next: [diff('proxy.js')`
+export function proxy(request) {
++  const nonce = crypto.randomUUID();
++  const csp = \`script-src 'self' 'nonce-\${nonce}' 'strict-dynamic'\`;
++  const headers = new Headers(request.headers);
++  headers.set('Content-Security-Policy', csp);   // Next.js อ่าน nonce จากตรงนี้
++  const response = NextResponse.next({ request: { headers } });
++  response.headers.set('Content-Security-Policy', csp);
++  return response;
+}`],
+    fastapi: [diff('main.py')`
++@app.middleware('http')
++async def csp(request, call_next):
++    response = await call_next(request)
++    response.headers['Content-Security-Policy'] = "script-src 'self'"
++    return response`],
     laravel: [diff('SecurityHeaders.php')`
 $response = $next($request);
 +$response->headers->set('Content-Security-Policy', "script-src 'self'");
@@ -27,12 +49,18 @@ return $response;`], express: [diff('app.js')`
 +    await next();
 +});`]},
   strip: {
+    next: [diff('app/search/page.js')`
++q = q.replace(/<\/?script[^>]*>/gi, '');`],
+    fastapi: [diff('routers/search.py')`
++q = re.sub(r'</?script[^>]*>', '', q, flags=re.I)`],
     laravel: [diff('SearchController.php')`
 +$q = preg_replace('/<\/?script[^>]*>/i', '', $q);`], express: [diff('routes/search.js')`
 +q = q.replace(/<\/?script[^>]*>/gi, '');`], spring: [diff('SearchController.java')`
 +q = q.replaceAll("(?i)</?script[^>]*>", "");`], aspnet: [diff('Search.cshtml.cs')`
 +Q = Regex.Replace(Q, "</?script[^>]*>", "", RegexOptions.IgnoreCase);`]}};
 const trap = {
+  next: ['ลิงก์ที่ผู้ใช้ใส่เอง', 'React แปลงข้อความให้ แต่ <code>href={url}</code> ที่เป็น <code>javascript:</code> ยังต้องเช็กเองว่าเริ่มด้วย https'],
+  fastapi: ['สร้าง <code>HTMLResponse</code> จาก f-string', 'ไม่มีการแปลงให้เลย ให้ใช้ template หรือเรียก <code>html.escape()</code> เอง'],
   laravel: ['ค่าที่ไปอยู่ใน JavaScript', 'ใน <code>&lt;script&gt;</code> ให้ใช้ <code>{{ Js::from($value) }}</code> แทน การแปลงแบบ HTML ไม่พอ'],
   express: ['ต่อ HTML เองใน JavaScript', 'ฝั่งเบราว์เซอร์ให้ใช้ <code>textContent</code> แทน <code>innerHTML</code>'],
   spring: ['<code>@ResponseBody</code> ที่คืน HTML', 'ไม่ผ่าน Thymeleaf จึงไม่มีใครแปลงให้ ต้องใช้ <code>HtmlUtils.htmlEscape()</code>'],

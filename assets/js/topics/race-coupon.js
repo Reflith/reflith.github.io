@@ -4,6 +4,23 @@ const {host, page, diff, code, topic} = window.SHOP;
 const sql = "UPDATE coupons SET used = 1 WHERE code = ? AND used = 0";
 const ways = {
   atomic: {
+    next: [diff('app/redeem/route.js')`
+-const [[coupon]] = await db.execute('SELECT used FROM coupons WHERE code = ?', [code]);
+-if (coupon.used) return new Response(null, { status: 409 });
+-await db.execute('UPDATE coupons SET used = 1 WHERE code = ?', [code]);
++const [result] = await db.execute(
++  'UPDATE coupons SET used = 1 WHERE code = ? AND used = 0', [code]);
++if (result.affectedRows === 0) return new Response(null, { status: 409 });`],
+    fastapi: [diff('routers/coupon.py')`
+-coupon = db.scalar(select(Coupon).where(Coupon.code == code))
+-if coupon.used:
+-    raise HTTPException(409)
+-coupon.used = True
++result = db.execute(update(Coupon)
++    .where(Coupon.code == code, Coupon.used == False).values(used=True))
+db.commit()
++if result.rowcount == 0:
++    raise HTTPException(409)`],
     laravel: [diff('CouponController.php')`
 -$coupon = Coupon::where('code', $code)->first();
 -abort_if($coupon->used, 409);
@@ -30,6 +47,19 @@ const ways = {
 +    "UPDATE coupons SET used = 1 WHERE code = @code AND used = 0", new { code });
 +if (used == 0) return Results.Conflict();`]},
   lock: {
+    next: [diff('app/redeem/route.js')`
++await conn.beginTransaction();
+-const [[coupon]] = await conn.execute('SELECT used FROM coupons WHERE code = ?', [code]);
++const [[coupon]] = await conn.execute('SELECT used FROM coupons WHERE code = ? FOR UPDATE', [code]);
++// เช็ก แล้วอัปเดตใน transaction เดียวกัน
++await conn.commit();`],
+    fastapi: [diff('routers/coupon.py')`
+-coupon = db.scalar(select(Coupon).where(Coupon.code == code))
++coupon = db.scalar(select(Coupon).where(Coupon.code == code).with_for_update())
+if coupon.used:
+    raise HTTPException(409)
+coupon.used = True
+db.commit()`],
     laravel: [diff('CouponController.php')`
 +DB::transaction(function () use ($code) {
 -    $coupon = Coupon::where('code', $code)->first();
@@ -51,6 +81,8 @@ Coupon findByCode(String code);`, diff('CouponController.java')`
 +"SELECT used FROM coupons WHERE code = @code FOR UPDATE"
 +await tx.CommitAsync();`]}};
 const trap = {
+  next: ['เก็บไว้ในตัวแปรแทนฐานข้อมูล', 'Next.js รันพร้อมกันหลายตัวและเริ่มใหม่ได้ตลอด ตัวล็อกในหน่วยความจำจึงกันไม่ได้'],
+  fastapi: ['<code>rowcount</code>', 'นับแถวที่ตรงเงื่อนไข ถ้าได้ 0 แปลว่ามีคนใช้ไปแล้ว ห้ามข้ามการเช็กนี้'],
   laravel: ['<code>$coupon->save()</code>', 'เขียนทับโดยไม่เช็กว่ามีคนใช้ไปก่อน ให้ใส่เงื่อนไขในคำสั่ง update เสมอ'],
   express: ['<code>affectedRows</code>', 'นับแถวที่ตรงเงื่อนไข ถ้าได้ 0 แปลว่ามีคนใช้ไปแล้ว ห้ามข้ามการเช็กนี้'],
   spring: ['<code>@Transactional</code> อย่างเดียวไม่พอ', 'สองคำขออ่านค่าเดิมพร้อมกันได้อยู่ดี ต้องมีการล็อกหรือเงื่อนไขใน update'],

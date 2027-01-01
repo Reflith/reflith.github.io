@@ -3,6 +3,13 @@
 const {host, page, diff, code, topic} = window.SHOP;
 const ways = {
   path: {
+    next: [diff('app/login/route.js')`
+-redirect(next);
++const to = new URL(next ?? '/', process.env.BASE_URL);
++redirect(to.origin === process.env.BASE_URL ? to.pathname + to.search : '/');`],
+    fastapi: [diff('routers/login.py')`
+-return RedirectResponse(next)
++return RedirectResponse(next if re.match(r'/(?![/\\])', next) else '/')`],
     laravel: [diff('LoginController.php')`
 -return redirect($request->query('next'));
 +$next = (string) $request->query('next', '/');
@@ -18,6 +25,14 @@ const ways = {
 -return Results.Redirect(next);
 +return Results.LocalRedirect(next);`]},
   map: {
+    next: [diff('app/login/route.js')`
+-redirect(next);
++const PAGES = new Map([['orders', '/orders'], ['cart', '/cart']]);
++redirect(PAGES.get(next) ?? '/');`],
+    fastapi: [diff('routers/login.py')`
+-return RedirectResponse(next)
++PAGES = {'orders': '/orders', 'cart': '/cart'}
++return RedirectResponse(PAGES.get(next, '/'))`],
     laravel: [diff('LoginController.php')`
 -return redirect($request->query('next'));
 +$pages = ['orders' => '/orders', 'cart' => '/cart'];
@@ -30,12 +45,19 @@ const ways = {
 -return Results.Redirect(next);
 +return Results.Redirect(pages.GetValueOrDefault(next, "/"));`]},
   prefix: {
+    next: [diff('app/login/route.js')`
++if (!next.startsWith('https://shop.example.com')) return new Response(null, { status: 400 });`],
+    fastapi: [diff('routers/login.py')`
++if not next.startswith('https://shop.example.com'):
++    raise HTTPException(400)`],
     laravel: [diff('LoginController.php')`
 +abort_unless(str_starts_with($next, 'https://shop.example.com'), 400);`], express: [diff('routes/login.js')`
 +if (!next.startsWith('https://shop.example.com')) return res.sendStatus(400);`], spring: [diff('LoginController.java')`
 +if (!next.startsWith("https://shop.example.com")) return "redirect:/";`], aspnet: [diff('Program.cs')`
 +if (!next.StartsWith("https://shop.example.com")) return Results.BadRequest();`]}};
 const trap = {
+  next: ['<code>router.push(next)</code>', 'ฝั่งเบราว์เซอร์ก็พาออกไปเว็บอื่นได้ ต้องเช็กแบบเดียวกันก่อนเรียก'],
+  fastapi: ['เช็กแค่ว่าเริ่มด้วย /', '<code>//evil.example</code> ก็เริ่มด้วย / แต่เบราว์เซอร์อ่านเป็นเว็บอื่น'],
   laravel: ['<code>redirect()->intended()</code>', 'ใช้ตัวนี้ได้เลยถ้าแค่ต้องการกลับไปหน้าเดิม เพราะ Laravel จำที่อยู่ไว้ใน session ไม่ได้รับจากลิงก์'],
   express: ['เช็กแค่ว่าเริ่มด้วย /', '<code>//evil.example</code> ก็เริ่มด้วย / แต่เบราว์เซอร์อ่านเป็นเว็บอื่น'],
   spring: ['เช็กแค่ว่าเริ่มด้วย /', '<code>//evil.example</code> ก็เริ่มด้วย / แต่เบราว์เซอร์อ่านเป็นเว็บอื่น'],

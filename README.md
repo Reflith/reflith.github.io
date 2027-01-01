@@ -57,16 +57,19 @@ assets/js/topics/          เนื้อหา หัวข้อละหน�
 
 `/fix/<หัวข้อ>/?fix=<id ของวิธีแก้>` เปิดมาเห็นผลของวิธีนั้นทันที เช่น `/fix/default-error-page/?fix=custom` ใช้แนบใน Report ได้
 เติม `&on=<id ของระบบ>` เพื่อเลือกระบบ: `nginx` (ค่าเริ่มต้น), `nginx-redhat`, `apache`, `apache-redhat`, `iis`
-หัวข้ออื่นใช้ id ของตัวเอง: โค้ด = `laravel`, `express`, `spring`, `aspnet` / SSH = `ubuntu`, `redhat` / JavaScript library = `npm`, `file` / แชต = `js`, `react`, `vue` / อีเมล = `google`, `m365`, `own` / cloud = `aws`, `gcp`, `azure`, `github` / ฐานข้อมูล = `mariadb`, `postgres`, `redis`, `mongo` / ไฟล์แชร์และ SNMP = `windows`, `ubuntu`, `redhat`, `cisco` / รหัสตั้งต้น = `grafana`, `minio`, `tomcat`
+หัวข้ออื่นใช้ id ของตัวเอง: โค้ด = `next`, `aspnet`, `fastapi`, `express`, `spring`, `laravel` / SSH = `ubuntu`, `redhat` / JavaScript library = `npm`, `file` / แชต = `js`, `react`, `vue` / อีเมล = `google`, `m365`, `own` / cloud = `aws`, `gcp`, `azure`, `github` / ฐานข้อมูล = `mariadb`, `postgres`, `redis`, `mongo` / ไฟล์แชร์และ SNMP = `windows`, `ubuntu`, `redhat`, `cisco` / รหัสตั้งต้น = `grafana`, `minio`, `tomcat`
+ลิงก์ของหัวข้อโค้ดรุ่นแรกที่มี `?fix=` แต่ไม่มี `&on=` จะเปิดที่ `laravel` ซึ่งเคยเป็นค่าเริ่มต้น ปุ่มคัดลอกลิงก์ใส่ `&on=` ให้เสมอ
 id ทั้งสองแบบเป็นส่วนหนึ่งของลิงก์ที่ส่งออกไปแล้ว จึงไม่ควรเปลี่ยนชื่อ
 
 ## ข้อควรรู้
 
 - ผลตรวจคำนวณจากสิ่งที่ `respond()` ตอบ จึงควรคัด response มาจากการรัน server จริงด้วย config เดียวกัน (nginx, Apache และ PHP บน Ubuntu 24.04 กับ Red Hat UBI 9 และ UBI 8 สำหรับ TLS ส่วน IIS เขียนตามเอกสารของ Microsoft ยังไม่ได้รันจริง)
+- framework ในหัวข้อโค้ดเลือกและเรียงตาม [Stack Overflow Developer Survey 2026](https://survey.stackoverflow.co/2026/technology/data/web-framework) ส่วน Laravel เก็บไว้เพราะเว็บไทยใช้เยอะ ([wmtips](https://www.wmtips.com/technologies/backend-frameworks/country/th))
+- Next.js 16 และ FastAPI 0.170: วิธีที่แนะนำของทุกหัวข้อโค้ดลองรันแล้ว ยกเว้น `old-signup` ซึ่งเป็นการลบหน้าเก่าทิ้ง ทางเลือกอื่นบางวิธียังไม่ได้รัน (`xxe` ไม่มี Next.js เพราะไม่มีตัวอย่างฝั่ง Node.js)
 - หัวข้อที่แก้ในโค้ดลองรันกับ Laravel 13, Express 5, Spring Boot 4 และ ASP.NET Core 8 ส่วนที่ยังไม่ได้รันจริง: คำตอบของ Google Maps (ตามเอกสาร), แชตบอต (แต่งขึ้น), หน้าสมัครเก่า, โค้ด React กับ Vue และบางวิธีของ `idor` กับ `role-escalation`
-- กลุ่ม login และ session: วิธีที่แนะนำของทุกหัวข้อรันครบทั้ง 4 framework (รายการรหัสที่เคยหลุดใช้ server จำลองแทน Have I Been Pwned) ส่วนทางเลือกอื่นบางวิธีเขียนเป็นตัวอย่าง ยังไม่ได้รัน ความเร็วของ hash และเวลาตอบวัดจากเครื่องเดียว
+- กลุ่ม login และ session: วิธีที่แนะนำของทุกหัวข้อรันครบทั้ง 6 framework (รายการรหัสที่เคยหลุดใช้ server จำลองแทน Have I Been Pwned) ส่วนทางเลือกอื่นบางวิธีเขียนเป็นตัวอย่าง ยังไม่ได้รัน ความเร็วของ hash และเวลาตอบวัดจากเครื่องเดียว
 - หัวข้อเครือข่ายลองรันกับ Redis 7, PostgreSQL 16, Samba 4.19 และ Net-SNMP ส่วนที่เขียนตามเอกสาร ยังไม่ได้รันจริง: ระบบอีเมล, ที่เก็บไฟล์และโดเมนย่อยบน cloud, MongoDB, การต่อ MariaDB จากเครื่องอื่น, Windows SMB, Cisco, Grafana, MinIO, Tomcat และ certbot
-- กลุ่มข้อมูลที่รับเข้ามาและ logic: สภาพก่อนแก้และวิธีที่แนะนำรันครบทั้ง 4 framework (`xxe` 3 framework) ส่วน `secret-in-js` ลองกับ Vite เท่านั้น (รหัสระบบ `vite`, `next`) ที่ยังไม่ได้รันจริง: Next.js, คำตอบของ cloud ใน `ssrf`, หน้าตา Excel, แชตบอตใน `prompt-injection` (แต่งขึ้น รหัสระบบ `ai`) และทางเลือกอื่นบางวิธี
+- กลุ่มข้อมูลที่รับเข้ามาและ logic: สภาพก่อนแก้และวิธีที่แนะนำรันครบทั้ง 6 framework (`xxe` 4 framework) ส่วน `secret-in-js` ลองกับ Vite เท่านั้น (รหัสระบบ `vite`, `next`) ที่ยังไม่ได้รันจริง: Next.js ใน `secret-in-js`, คำตอบของ cloud ใน `ssrf`, หน้าตา Excel, แชตบอตใน `prompt-injection` (แต่งขึ้น รหัสระบบ `ai`) และทางเลือกอื่นบางวิธี
 - คำอธิบายเป็น HTML ธรรมดา อ่านได้แม้ปิด JavaScript และใช้ได้กับทุกระบบ รายละเอียดเฉพาะระบบอยู่ในตัวทดลอง ลิงก์ `#lab` เปิดไปที่ตัวทดลองเลย ส่วนลิงก์ `?fix=` ข้ามคำอธิบายให้เอง
 - ตัวทดลองเป็นจอเดียว: 1 เลือกวิธีแก้, 2 กด Deploy, 3 ดูผล ไม่เพิ่มปุ่มอื่นในลำดับนี้
 - แก้ไฟล์ใน `assets/` แล้วให้เพิ่มเลข `?v=` ในไฟล์ html ทุกหน้าและใน `app.js` ไม่อย่างนั้นคนที่เคยเข้าเว็บจะเห็นของเก่าได้นานราว 10 นาที

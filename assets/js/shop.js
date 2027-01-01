@@ -86,18 +86,23 @@ const oops = page('<h1>ระบบขัดข้องชั่วคราว
 // เขียนไฟล์ที่แก้แบบเห็นเป็นบล็อก บรรทัดที่ขึ้นต้นด้วย + คือเพิ่ม - คือลบ
 const diff = name => (s, ...v) => ({name, lines: String.raw(s, ...v).replace(/\\([`$])/g, '$1').replace(/^\n|\n\s*$/g, '').split('\n')});
 
-// ระบบของหัวข้อที่แก้ในโค้ด id อยู่ใน ?on= เหมือนกัน
+// ระบบของหัวข้อที่แก้ในโค้ด เรียงตามความนิยมใน Stack Overflow Developer Survey 2026 id อยู่ใน ?on= เหมือนกัน
+// ลิงก์รุ่นแรกที่มี ?fix= แต่ไม่มี ?on= หมายถึง Laravel (ดู lab.js) ลำดับจึงเปลี่ยนได้
 const restart = ['sudo systemctl restart shop'];
 const tried = 'วิธีที่แนะนำลองรันแล้วกับ ';
 const code = [
-  {id: 'laravel', name: 'Laravel', osName: 'PHP', prompt: '$ ', run: [['php artisan optimize', 'Caching framework bootstrap, configuration, and metadata.']],
-    apply: ['เอาขึ้นเครื่องจริง แล้วสร้าง cache ใหม่', 'php artisan optimize'], tested: tried + 'Laravel 13 บน PHP 8.3'},
+  {id: 'next', name: 'Next.js', osName: 'React', prompt: '$ ', run: [['npx next build', '✓ Compiled successfully'], restart],
+    apply: ['build ใหม่ แล้ว restart', 'npx next build && ' + restart[0]], tested: tried + 'Next.js 16'},
+  {id: 'aspnet', name: 'ASP.NET Core', osName: 'C#', prompt: '$ ', run: [['dotnet publish -c Release -o /srv/shop'], restart],
+    apply: ['build ใหม่ แล้ว restart', 'dotnet publish -c Release -o /srv/shop && ' + restart[0]], tested: tried + 'ASP.NET Core 8'},
+  {id: 'fastapi', name: 'FastAPI', osName: 'Python', prompt: '$ ', run: [['pip install -r requirements.txt'], restart],
+    apply: ['เอาขึ้นเครื่องจริง แล้ว restart', 'pip install -r requirements.txt && ' + restart[0]], tested: tried + 'FastAPI 0.170 บน Python 3.13'},
   {id: 'express', name: 'Express', osName: 'Node.js', prompt: '$ ', run: [['npm ci --omit=dev'], restart],
     apply: ['เอาขึ้นเครื่องจริง แล้ว restart', 'npm ci --omit=dev && ' + restart[0]], tested: tried + 'Express 5'},
-  {id: 'spring', name: 'Spring', osName: 'Java', prompt: '$ ', run: [['./mvnw -q package'], restart],
+  {id: 'spring', name: 'Spring Boot', osName: 'Java', prompt: '$ ', run: [['./mvnw -q package'], restart],
     apply: ['build ใหม่ แล้ว restart', './mvnw package && ' + restart[0]], tested: tried + 'Spring Boot 4 บน Java 21'},
-  {id: 'aspnet', name: 'ASP.NET', osName: 'C#', prompt: '$ ', run: [['dotnet publish -c Release -o /srv/shop'], restart],
-    apply: ['build ใหม่ แล้ว restart', 'dotnet publish -c Release -o /srv/shop && ' + restart[0]], tested: tried + 'ASP.NET Core 8'}];
+  {id: 'laravel', name: 'Laravel', osName: 'PHP', prompt: '$ ', run: [['php artisan optimize', 'Caching framework bootstrap, configuration, and metadata.']],
+    apply: ['เอาขึ้นเครื่องจริง แล้วสร้าง cache ใหม่', 'php artisan optimize'], tested: tried + 'Laravel 13 บน PHP 8.3'}];
 const madeUp = 'ร้านค้า โดเมน และลูกค้าในหน้านี้เป็นเรื่องสมมติ ';
 
 // ลงทะเบียนหัวข้อแบบสั้น: see เขียนเป็นรายการตามลำดับ paths และ respond() คืน bad: true เมื่อเส้นทางนั้นยังมีช่องโหว่

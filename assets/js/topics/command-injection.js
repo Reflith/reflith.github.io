@@ -3,6 +3,12 @@
 const {diff, code, topic} = window.SHOP;
 const ways = {
   args: {
+    next: [diff('app/thumb/route.js')`
+-await promisify(exec)(\`convert uploads/\${name} -resize 300 thumb.jpg\`);
++await promisify(execFile)('convert', [\`uploads/\${name}\`, '-resize', '300', 'thumb.jpg']);`],
+    fastapi: [diff('routers/thumb.py')`
+-subprocess.run(f'convert uploads/{name} -resize 300 thumb.jpg', shell=True)
++subprocess.run(['convert', f'uploads/{name}', '-resize', '300', 'thumb.jpg'])`],
     laravel: [diff('ThumbController.php')`
 -Process::run("convert uploads/{$request->name} -resize 300 thumb.jpg");
 +Process::run(['convert', "uploads/{$request->name}", '-resize', '300', 'thumb.jpg']);`],
@@ -16,6 +22,14 @@ const ways = {
 -Process.Start("/bin/sh", ["-c", $"convert uploads/{name} -resize 300 thumb.jpg"]);
 +Process.Start("convert", [$"uploads/{name}", "-resize", "300", "thumb.jpg"]);`]},
   lib: {
+    next: [diff('app/thumb/route.js')`
+-await promisify(exec)(\`convert uploads/\${name} -resize 300 thumb.jpg\`);
++await sharp(file).resize(300).toFile('thumb.jpg');`],
+    fastapi: [diff('routers/thumb.py')`
+-subprocess.run(f'convert uploads/{name} -resize 300 thumb.jpg', shell=True)
++with Image.open(file) as image:
++    image.thumbnail((300, 300))
++    image.save('thumb.jpg')`],
     laravel: [diff('ThumbController.php')`
 -Process::run("convert uploads/{$request->name} -resize 300 thumb.jpg");
 +ImageManager::gd()->read($file)->scale(width: 300)->save('thumb.jpg');`], express: [diff('routes/thumb.js')`
@@ -28,12 +42,18 @@ const ways = {
 +image.Mutate(x => x.Resize(300, 0));
 +image.Save("thumb.jpg");`]},
   strip: {
+    next: [diff('app/thumb/route.js')`
++const name = searchParams.get('name').replaceAll(';', '');`],
+    fastapi: [diff('routers/thumb.py')`
++name = name.replace(';', '')`],
     laravel: [diff('ThumbController.php')`
 +$name = str_replace(';', '', $request->name);`], express: [diff('routes/thumb.js')`
 +const name = req.query.name.replaceAll(';', '');`], spring: [diff('ThumbController.java')`
 +name = name.replace(";", "");`], aspnet: [diff('Program.cs')`
 +name = name.Replace(";", "");`]}};
 const trap = {
+  next: ['<code>spawn</code> ที่ใส่ <code>shell: true</code>', 'กลับไปมีปัญหาเดิมทันที และใน Server Action ก็โดนได้เหมือน API ทั่วไป'],
+  fastapi: ['<code>os.system()</code>', 'เปิด shell เสมอ และไม่มีแบบส่งค่าแยก ให้เปลี่ยนเป็น <code>subprocess.run()</code> แบบ list'],
   laravel: ['<code>shell_exec()</code> และ <code>exec()</code>', 'ฟังก์ชันของ PHP กลุ่มนี้เปิด shell เสมอ ให้ใช้ <code>Process::run()</code> แบบส่งเป็น array'],
   express: ['<code>spawn</code> ที่ใส่ <code>shell: true</code>', 'กลับไปมีปัญหาเดิมทันที ให้เอาตัวเลือกนี้ออก'],
   spring: ['<code>Runtime.exec(String)</code>', 'ตัดคำที่ช่องว่างเอง ทำให้ส่งตัวเลือกเพิ่มได้ ให้ใช้ <code>ProcessBuilder</code> แบบแยกทีละค่า'],

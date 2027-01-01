@@ -1,12 +1,26 @@
 /* หัวข้อ: เปิดเอกสาร API ให้คนนอกอ่าน  สถานะของแต่ละหน้าคัดจากการรันจริง */
 (() => {
 const {host, notFound, diff, code, madeUp} = window.SHOP;
-const at = {laravel: ['/api/documentation', '/docs'], express: ['/api-docs/', '/api-docs.json'], spring: ['/swagger-ui/index.html', '/v3/api-docs'], aspnet: ['/swagger/index.html', '/swagger/v1/swagger.json']};
+const at = {next: ['/docs', '/api/openapi.json'], fastapi: ['/docs', '/openapi.json'], laravel: ['/api/documentation', '/docs'], express: ['/api-docs/', '/api-docs.json'], spring: ['/swagger-ui/index.html', '/v3/api-docs'], aspnet: ['/swagger/index.html', '/swagger/v1/swagger.json']};
 const calls = [['GET', '/api/products', '#2f7dbd'], ['GET', '/api/orders/{id}', '#2f7dbd'], ['POST', '/api/staff', '#2f8f5b'], ['DELETE', '/api/admin/users/{id}', '#c0392b']];
 const ui = `<!doctype html><meta charset="utf-8"><style>body{margin:0;font:17px/1.4 sans-serif;color:#2b3340;background:#fff}header{background:#1b1b1b;color:#85ea2d;font-weight:bold;padding:10px 24px}main{padding:14px 24px}h1{font-size:26px;margin:0 0 12px}div{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:5px;border:1px solid #cfd6de;border-radius:5px;font-family:monospace}b{width:88px;padding:5px 0;border-radius:4px;color:#fff;text-align:center;font:bold 14px sans-serif}</style>
 <header>Swagger</header><main><h1>Shop API</h1>${calls.map(c => `<div><b style="background:${c[2]}">${c[0]}</b>${c[1]}</div>`).join('')}</main>`;
 const json = '{\n  "openapi": "3.0.1",\n  "info": { "title": "Shop API" },\n  "paths": {\n' + calls.map(c => `    "${c[1]}": { "${c[0].toLowerCase()}": ... }`).join(',\n') + '\n  }\n}';
 const off = {
+  next: [diff('app/docs/page.js')`
+export default function Docs() {
++  if (process.env.NODE_ENV === 'production') notFound();
+  return <SwaggerUI url="/api/openapi.json" />;
+}`, diff('app/api/openapi.json/route.js')`
+export async function GET() {
++  if (process.env.NODE_ENV === 'production') notFound();
+  return Response.json(spec);
+}`],
+  fastapi: [diff('main.py')`
+-app = FastAPI()
++docs = os.environ.get('APP_ENV') != 'production'
++# ไม่มี openapi_url แล้ว /docs กับ /redoc จะปิดตามไปด้วย
++app = FastAPI(openapi_url='/openapi.json' if docs else None)`],
   laravel: [diff('composer.json')`
 "require": {
 -    "darkaonline/l5-swagger": "^12.0",
@@ -34,6 +48,19 @@ const off = {
 +    app.UseSwaggerUI();
 +}`]};
 const login = {
+  next: [diff('proxy.js')`
++export async function proxy() {
++  const me = await currentUser();
++  if (me?.role !== 'admin') return new Response(null, { status: 401 });
++}
++export const config = { matcher: ['/docs', '/api/openapi.json'] };`],
+  fastapi: [diff('main.py')`
+-app = FastAPI()
++app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
++@app.get('/openapi.json', include_in_schema=False, dependencies=[Depends(require_admin)])
++def openapi(): return app.openapi()
++@app.get('/docs', include_in_schema=False, dependencies=[Depends(require_admin)])
++def docs(): return get_swagger_ui_html(openapi_url='/openapi.json', title='Shop API')`],
   laravel: [diff('config/l5-swagger.php')`
 'middleware' => [
 -    'api' => [],
@@ -62,6 +89,13 @@ app.UseAuthorization();
 app.UseSwagger();
 app.UseSwaggerUI();`]};
 const hide = {
+  next: [diff('app/docs/page.js')`
+-export default function Docs() {
+-  return <SwaggerUI url="/api/openapi.json" />;
+-}`],
+  fastapi: [diff('main.py')`
+-app = FastAPI()
++app = FastAPI(docs_url=None, redoc_url=None)`],
   laravel: [diff('nginx: shop.conf')`
 +location = /api/documentation { return 404; }`],
   express: [diff('app.js')`
@@ -73,6 +107,8 @@ app.get('/api-docs.json', (req, res) => res.json(spec));`],
 app.UseSwagger();
 -app.UseSwaggerUI();`]};
 const trap = {
+  next: ['ปิดเมนูแล้ว แต่ไฟล์ยังอยู่', 'ไฟล์ในโฟลเดอร์ <code>public</code> เปิดได้เสมอ ถ้าวาง openapi.json ไว้ที่นั่น ต้องย้ายออก'],
+  fastapi: ['เปิดมาให้ตั้งแต่ต้น', 'FastAPI เปิด <code>/docs</code>, <code>/redoc</code> และ <code>/openapi.json</code> ให้เองโดยไม่ต้องตั้งอะไร จึงมักลืมปิด'],
   laravel: ['ยังเปิดได้หลังแก้', 'ต้องติดตั้งด้วย <code>composer install --no-dev</code> บนเครื่องจริง ไม่อย่างนั้นแพ็กเกจจะตามมาด้วย'],
   express: ['ยังเปิดได้หลังแก้', 'ต้องตั้ง <code>NODE_ENV=production</code> ที่ตัวรันแอปบนเครื่องจริงด้วย'],
   spring: ['หน้าของ Actuator', '<code>/actuator</code> เป็นคนละตัวกับ Swagger ให้เปิดไว้แค่ <code>health</code>'],

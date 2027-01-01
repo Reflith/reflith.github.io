@@ -3,6 +3,20 @@
 const {diff, code, topic} = window.SHOP;
 const ways = {
   allow: {
+    next: [diff('app/avatar/route.js')`
++const ALLOWED = new Set(['images.example.com']);
+-const image = await fetch(body.url);
++const url = new URL(body.url);
++if (url.protocol !== 'https:' || !ALLOWED.has(url.hostname))
++  return new Response(null, { status: 400 });
++const image = await fetch(url, { redirect: 'error' });`],
+    fastapi: [diff('routers/avatar.py')`
++ALLOWED = {'images.example.com'}
+-image = httpx.get(url, follow_redirects=True)
++to = urlsplit(url)
++if to.scheme != 'https' or to.hostname not in ALLOWED:
++    raise HTTPException(400)
++image = httpx.get(url)   # ค่าตั้งต้นไม่ตาม redirect`],
     laravel: [diff('AvatarController.php')`
 -return Http::get($request->url)->body();
 +$request->validate(['url' => 'required|url:https']);
@@ -28,6 +42,15 @@ var uri = URI.create(url);
 +    || uri.Scheme != "https" || !allowed.Contains(uri.Host)) return Results.BadRequest();
 +return Results.Bytes(await http.GetByteArrayAsync(uri));   // http ตั้ง AllowAutoRedirect = false`]},
   block: {
+    next: [diff('app/avatar/route.js')`
++const { address } = await dns.lookup(new URL(body.url).hostname);
++if (isPrivate(address)) return new Response(null, { status: 400 });
+const image = await fetch(body.url);`],
+    fastapi: [diff('routers/avatar.py')`
++ip = ipaddress.ip_address(socket.gethostbyname(urlsplit(url).hostname))
++if not ip.is_global:
++    raise HTTPException(400)
+image = httpx.get(url, follow_redirects=True)`],
     laravel: [diff('AvatarController.php')`
 +$ip = gethostbyname(parse_url($request->url, PHP_URL_HOST));
 +abort_unless(filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE), 400);
@@ -41,12 +64,19 @@ const image = await fetch(req.body.url);`], spring: [diff('AvatarController.java
 +var ip = (await Dns.GetHostAddressesAsync(new Uri(url).Host))[0];
 +if (IsPrivate(ip)) return Results.BadRequest();`]},
   word: {
+    next: [diff('app/avatar/route.js')`
++if (/localhost|127\.0\.0\.1/.test(body.url)) return new Response(null, { status: 400 });`],
+    fastapi: [diff('routers/avatar.py')`
++if 'localhost' in url or '127.0.0.1' in url:
++    raise HTTPException(400)`],
     laravel: [diff('AvatarController.php')`
 +abort_if(Str::contains($request->url, ['localhost', '127.0.0.1']), 400);`], express: [diff('routes/avatar.js')`
 +if (/localhost|127\.0\.0\.1/.test(req.body.url)) return res.sendStatus(400);`], spring: [diff('AvatarController.java')`
 +if (url.contains("localhost") || url.contains("127.0.0.1")) return ResponseEntity.badRequest().build();`], aspnet: [diff('Program.cs')`
 +if (url.Contains("localhost") || url.Contains("127.0.0.1")) return Results.BadRequest();`]}};
 const trap = {
+  next: ['รูปผ่าน <code>next/image</code>', 'ตั้ง <code>remotePatterns</code> เป็น <code>**</code> เท่ากับให้ server ไปเปิดรูปจากทุกเว็บ ให้ใส่ชื่อเว็บทีละชื่อ'],
+  fastapi: ['<code>requests</code> ตาม redirect ให้เอง', 'ต่างจาก httpx ถ้าใช้ <code>requests</code> ต้องใส่ <code>allow_redirects=False</code>'],
   laravel: ['<code>file_get_contents($url)</code>', 'เปิดได้ทั้ง http และ file:// ให้ใช้ <code>Http</code> แทนเสมอ'],
   express: ['เช็กข้อความแทนการแยก URL', 'ให้ใช้ <code>new URL()</code> แล้วเทียบ hostname เพราะ URL เขียนได้หลายแบบมาก'],
   spring: ['<code>url.openStream()</code>', 'เปิดได้ทั้ง http และ file:// และวิ่งตาม redirect เอง ให้ใช้ <code>HttpClient</code> ซึ่งไม่ตาม redirect ถ้าไม่ได้สั่ง'],

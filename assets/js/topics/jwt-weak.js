@@ -4,6 +4,15 @@ const {diff, code, topic} = window.SHOP;
 const weak = 'clay-shop-jwt-secret-key-change-me-2026';
 const ways = {
   strong: {
+    next: [diff('lib/auth.js')`
+-const SECRET = new TextEncoder().encode('clay-shop-jwt-secret-key-change-me-2026');
++const SECRET = new TextEncoder().encode(process.env.JWT_SECRET);   // openssl rand -hex 32
+-const { payload } = await jwtVerify(token, SECRET);
++const { payload } = await jwtVerify(token, SECRET, { algorithms: ['HS256'] });`],
+    fastapi: [diff('auth.py')`
+-SECRET = 'clay-shop-jwt-secret-key-change-me-2026'
++SECRET = os.environ['JWT_SECRET']   # openssl rand -hex 32
+claims = jwt.decode(token, SECRET, algorithms=['HS256'])`],
     laravel: [diff('.env')`
 -JWT_SECRET=clay-shop-jwt-secret-key-change-me-2026
 +JWT_SECRET=<ผลจาก openssl rand -hex 32>`],
@@ -26,6 +35,14 @@ builder.Services.AddAuthentication().AddJwtBearer(o => o.TokenValidationParamete
 +    ValidAlgorithms = new[] { "HS256" },
 });`]},
   expire: {
+    next: [diff('app/login/route.js')`
+-const token = await new SignJWT({ role }).setProtectedHeader({ alg: 'HS256' }).sign(SECRET);
++const token = await new SignJWT({ role }).setProtectedHeader({ alg: 'HS256' })
++  .setExpirationTime('15m').sign(SECRET);`],
+    fastapi: [diff('routers/login.py')`
+-claims = {'sub': str(user.id), 'role': user.role}
++claims = {'sub': str(user.id), 'role': user.role,
++          'exp': datetime.now(UTC) + timedelta(minutes=15)}`],
     laravel: [diff('LoginController.php')`
 -$claims = ['sub' => $user->id, 'role' => $user->role];
 +$claims = ['sub' => $user->id, 'role' => $user->role, 'exp' => time() + 900];`], express: [diff('routes/login.js')`
@@ -37,6 +54,12 @@ var claims = JwtClaimsSet.builder().subject(user.id).claim("role", user.role)
 -new JwtSecurityToken(claims: claims, signingCredentials: creds);
 +new JwtSecurityToken(claims: claims, signingCredentials: creds, expires: DateTime.UtcNow.AddMinutes(15));`]},
   encode: {
+    next: [diff('app/login/route.js')`
+-return Response.json({ token });
++return Response.json({ token: btoa(token) });`],
+    fastapi: [diff('routers/login.py')`
+-return {'token': token}
++return {'token': base64.b64encode(token.encode()).decode()}`],
     laravel: [diff('LoginController.php')`
 -return ['token' => $jwt];
 +return ['token' => base64_encode($jwt)];`], express: [diff('routes/login.js')`
@@ -47,6 +70,8 @@ var claims = JwtClaimsSet.builder().subject(user.id).claim("role", user.role)
 -return Results.Ok(new { token });
 +return Results.Ok(new { token = Convert.ToBase64String(Encoding.UTF8.GetBytes(token)) });`]}};
 const trap = {
+  next: ['<code>decodeJwt()</code> ของ jose', 'แค่อ่านข้างใน ไม่ได้ตรวจลายเซ็น ต้องใช้ <code>jwtVerify()</code> เท่านั้น'],
+  fastapi: ['<code>verify_signature: False</code>', 'มักใส่ไว้ตอนทดลองแล้วลืมเอาออก เท่ากับไม่ได้ตรวจอะไรเลย'],
   laravel: ['กุญแจสั้นแล้วขึ้น error', 'php-jwt 7 ไม่รับกุญแจที่สั้นกว่า 32 ตัวแล้ว แต่ยังไม่รู้ว่ากุญแจยาวๆ นั้นเดาง่ายหรือไม่'],
   express: ['<code>jwt.decode()</code>', 'แค่อ่านข้างใน ไม่ได้ตรวจลายเซ็น ต้องใช้ <code>jwt.verify()</code> เท่านั้น'],
   spring: ['เชื่อสิทธิ์จาก token อย่างเดียว', 'งานสำคัญ เช่น คืนเงิน ให้เช็กสิทธิ์ล่าสุดจากฐานข้อมูลด้วย'],
