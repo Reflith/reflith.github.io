@@ -1,5 +1,7 @@
 /* เฉพาะหน้าแก้ไข: ซ้ายคือสิ่งที่ต้องกด (1, 2) ขวาคือผล (3) */
-main[data-topic]{--edge:max(clamp(16px,3vw,40px),calc((100vw - 1320px)/2 + 40px));min-height:100svh}
+/* หน้านี้กว้างกว่าหน้าอื่น เพื่อให้จอจำลองสองจอได้สัดส่วนจอคอม */
+body:has(main[data-topic]) :is(reflith-top,.foot .wrap){max-width:1760px}
+main[data-topic]{--edge:max(clamp(16px,3vw,40px),calc((100vw - 1760px)/2 + 40px));min-height:100svh}
 /* ราง: หลักไมล์แนวตั้ง เส้นเติมตาม --fill (0 ถึง 1) จอแคบกลายเป็นแถบบนสุด */
 .rail{--m:var(--vuln)}.rail[data-state=partial]{--m:var(--partial)}.rail[data-state=fixed]{--m:var(--fixed)}
 .rail ol{position:relative;list-style:none;margin:0;padding:0}
@@ -27,10 +29,10 @@ main[data-topic]{display:grid;grid-template-columns:calc(var(--edge) + 148px) mi
 #stage,#files,#diff,#miss,#opts,#n2{scroll-margin-top:53px}
 }
 @media(max-width:860px){.rail li a:not([aria-current]){padding:0}.rail a:not([aria-current]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
-.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);min-height:calc(100svh - 56px)}
+.bench{display:grid;grid-template-columns:clamp(380px,34vw,520px) minmax(0,1fr);min-height:calc(100svh - 56px)}
 .bench>*{padding-block:clamp(18px,3vh,36px)}
 .work{background:var(--panel);padding-inline:var(--edge) clamp(16px,2.6vw,40px)}
-.bench .stage{padding-inline:clamp(16px,2.6vw,40px) var(--edge)}
+.bench .stage{container-type:inline-size;padding-inline:clamp(16px,2.6vw,40px) var(--edge)}
 .work h1{font-size:clamp(24px,2.3vw,32px)}
 .work fieldset{border:0;margin:clamp(14px,2.4vh,24px) 0;padding:0}
 .work .btn{margin-bottom:12px}.work .btn.ready{animation:nudge .5s ease-out}
@@ -45,5 +47,5 @@ main[data-topic]{display:grid;grid-template-columns:calc(var(--edge) + 148px) mi
 .apply{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px clamp(32px,5vw,72px)}.apply h2{margin-bottom:14px}
 #take .cols h3{margin-bottom:8px}
 @media(max-width:860px){.bench,.apply{grid-template-columns:minmax(0,1fr)}.work,.bench .stage{padding-inline:clamp(16px,3vw,40px)}.bench .stage{--vein:transparent}}
-@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:500px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.work .btn.ready{animation:none}}
