@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>ลิงก์ตั้งรหัสใหม่โดนปลอมโดเมน: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="ลิงก์ตั้งรหัสใหม่โดนปลอมโดเมน คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=13"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=13">
+<link rel="stylesheet" href="/assets/css/home.css?v=13">
+<link rel="stylesheet" href="/assets/css/lab.css?v=13">
+<link rel="stylesheet" href="/assets/css/style.css?v=13">
+<script defer src="/assets/js/shop.js?v=13"></script>
+<script defer src="/assets/js/lab.js?v=13"></script>
+<script defer src="/assets/js/app.js?v=13"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>ลิงก์ตั้งรหัสใหม่<span class="nw">โดนปลอมโดเมน</span></h1>
+      <p>ระบบเอาชื่อเว็บจากคำขอมาสร้างลิงก์ในอีเมล คนโจมตีขอลืมรหัสผ่านแทนลูกค้าโดยใส่ชื่อเว็บตัวเอง ลูกค้าจะได้เมลจริงจากเรา แต่ลิงก์ไปเว็บอื่น</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>curl -si -H "Host: evil.example" -d "email=you@your-domain.example" https://your-domain.example/forgot</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">ลิงก์ในอีเมลที่ได้:
+https://<mark>evil.example</mark>/reset?token=7f3a…</pre>
+      <p>ใช้อีเมลของตัวเอง แล้วดูลิงก์ในเมลที่ได้ ถ้าเป็น evil.example แปลว่าโดน ลองใช้ X-Forwarded-Host แทน Host ด้วย</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>framework สร้างลิงก์เต็มจาก Host ของคำขอให้เอง ซึ่งสะดวกตอนพัฒนา แต่คนส่งตั้งค่านี้เองได้</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>ลูกค้ากดลิงก์ครั้งเดียว คนโจมตีได้ token ไปตั้งรหัสใหม่</li><li>เมลส่งจากโดเมนจริงของเรา จึงดูไม่ออกว่าเป็นของปลอม</li></ul><p class="soft">ลูกค้าต้องกดลิงก์ก่อน แต่บางโปรแกรมตรวจเมลก็กดให้เอง</p></section>
+    <section><h2>แก้ยังไง</h2><p>กำหนดที่อยู่เว็บไว้ในค่าตั้งต้น และปฏิเสธคำขอที่ Host ไม่ใช่ของเรา</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/640.html">CWE-640 Weak Password Recovery Mechanism for Forgotten Password</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A07_2025-Authentication_Failures/">A07 Authentication Failures</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/07-Input_Validation_Testing/17-Testing_for_Host_Header_Injection">WSTG-INPV-17 Host Header Injection</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="reset-link"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

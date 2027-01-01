@@ -7,14 +7,14 @@
 <title>Reflith ลองแก้ช่องโหว่ในหน้าจำลอง</title>
 <meta name="description" content="เลือกวิธีแก้ช่องโหว่ที่เจอบ่อย กด Deploy แล้วดูว่าหน้าเว็บเปลี่ยนไปอย่างไร ทุกอย่างเป็นภาพจำลองในเบราว์เซอร์">
 <link rel="icon" href="/assets/img/icon.svg">
-<script src="/assets/js/reflith.js?v=12"></script>
-<link rel="stylesheet" href="/assets/css/reflith.css?v=12">
-<link rel="stylesheet" href="/assets/css/home.css?v=12">
-<link rel="stylesheet" href="/assets/css/lab.css?v=12">
-<link rel="stylesheet" href="/assets/css/style.css?v=12">
-<script defer src="/assets/js/shop.js?v=12"></script>
-<script defer src="/assets/js/lab.js?v=12"></script>
-<script defer src="/assets/js/app.js?v=12"></script>
+<script src="/assets/js/reflith.js?v=13"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=13">
+<link rel="stylesheet" href="/assets/css/home.css?v=13">
+<link rel="stylesheet" href="/assets/css/lab.css?v=13">
+<link rel="stylesheet" href="/assets/css/style.css?v=13">
+<script defer src="/assets/js/shop.js?v=13"></script>
+<script defer src="/assets/js/lab.js?v=13"></script>
+<script defer src="/assets/js/app.js?v=13"></script>
 </head>
 <body>
 <reflith-top></reflith-top>
@@ -31,7 +31,7 @@
     <a class="btn" href="/fix/default-error-page/#lab">ลองแก้หน้านี้</a>
   </div></section>
 </div>
-<section class="topics" id="topics"><div class="wrap head"><div><h2>35 หัวข้อ</h2><p class="soft">อ่านคำอธิบาย แล้วลองเลือกวิธีแก้ดูผลได้ทุกเรื่อง พร้อมตัวอย่างตามระบบที่คุณใช้</p></div>
+<section class="topics" id="topics"><div class="wrap head"><div><h2>45 หัวข้อ</h2><p class="soft">อ่านคำอธิบาย แล้วลองเลือกวิธีแก้ดูผลได้ทุกเรื่อง พร้อมตัวอย่างตามระบบที่คุณใช้</p></div>
 <label class="find"><span>ค้นหาหัวข้อ</span><input type="search" id="find" placeholder="เช่น cookie, XSS, S3" autocomplete="off"></label><p class="soft none" id="none" role="status" hidden>ไม่เจอหัวข้อนี้ ลองพิมพ์คำอื่นหรือชื่อภาษาอังกฤษ</p></div>
 <section class="group"><div class="wrap"><div class="lead"><h3>Web server และ HTTPS</h3><p class="soft">nginx, Apache และ IIS</p></div>
 <ul>
@@ -69,6 +69,19 @@
   <li data-k="ssh old sha1 mac kex"><a href="/fix/ssh-old/"><b>SSH ยังรับวิธีเข้ารหัสแบบเก่า</b><span>ยังต่อด้วย SHA-1 ได้</span></a></li>
   <li data-k="smb signing smb signing ntlm relay"><a href="/fix/smb-signing/"><b>แชร์ไฟล์ไม่บังคับเซ็นข้อมูล</b><span>เอาการ login ของพนักงานไปใช้ต่อได้</span></a></li>
   <li data-k="snmp public community string"><a href="/fix/snmp-public/"><b>SNMP ใช้คำว่า public</b><span>บอกข้อมูลเครื่องให้ทุกคนในวง</span></a></li>
+</ul></div></section>
+<section class="group"><div class="wrap"><div class="lead"><h3>Login และ session</h3><p class="soft">รหัสผ่าน, cookie และ token</p></div>
+<ul>
+  <li data-k="brute force rate limit lockout"><a href="/fix/brute-force/"><b>เดารหัสผ่านได้ไม่จำกัด</b><span>ไม่มี rate limit ที่หน้า login</span></a></li>
+  <li data-k="user enum user enumeration"><a href="/fix/user-enum/"><b>รู้ได้ว่าอีเมลไหนเป็นสมาชิก</b><span>ข้อความ error บอกไม่เหมือนกัน</span></a></li>
+  <li data-k="weak password password policy"><a href="/fix/weak-password/"><b>ตั้งรหัสง่ายๆ ได้</b><span>ยอมรับ 123456 และ password</span></a></li>
+  <li data-k="password hash bcrypt argon2 md5"><a href="/fix/password-hash/"><b>เก็บรหัสผ่านแบบอ่อน</b><span>MD5 หรือไม่ได้ hash</span></a></li>
+  <li data-k="reset link host header injection password reset"><a href="/fix/reset-link/"><b>ลิงก์ตั้งรหัสใหม่โดนปลอมโดเมน</b><span>เชื่อค่า Host ที่ผู้ใช้ส่งมา</span></a></li>
+  <li data-k="cookie flags samesite session"><a href="/fix/cookie-flags/"><b>cookie ไม่มี HttpOnly และ Secure</b><span>ขโมย session ผ่าน script ได้</span></a></li>
+  <li data-k="session logout session timeout expire"><a href="/fix/session-logout/"><b>logout แล้ว session ยังใช้ได้</b><span>token ที่หลุดไปใช้ได้ต่อ</span></a></li>
+  <li data-k="csrf cross-site request forgery samesite"><a href="/fix/csrf/"><b>เว็บอื่นสั่งงานแทนลูกค้าได้</b><span>ไม่มี CSRF token</span></a></li>
+  <li data-k="jwt weak token alg none secret"><a href="/fix/jwt-weak/"><b>ปลอม JWT ได้</b><span>กุญแจเดาง่าย หรือไม่ได้ตรวจลายเซ็น</span></a></li>
+  <li data-k="no store cache-control"><a href="/fix/no-store/"><b>หน้าส่วนตัวค้างใน cache</b><span>กด Back แล้วเห็นข้อมูลคนก่อนหน้า</span></a></li>
 </ul></div></section>
 <section class="group"><div class="wrap"><div class="lead"><h3>ข้อมูลที่รับเข้ามา</h3><p class="soft">ช่องกรอก ลิงก์ และไฟล์จากผู้ใช้</p></div>
 <ul>

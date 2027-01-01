@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>เก็บรหัสผ่านแบบอ่อน: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="เก็บรหัสผ่านแบบอ่อน คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=13"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=13">
+<link rel="stylesheet" href="/assets/css/home.css?v=13">
+<link rel="stylesheet" href="/assets/css/lab.css?v=13">
+<link rel="stylesheet" href="/assets/css/style.css?v=13">
+<script defer src="/assets/js/shop.js?v=13"></script>
+<script defer src="/assets/js/lab.js?v=13"></script>
+<script defer src="/assets/js/app.js?v=13"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>เก็บรหัสผ่านแบบอ่อน</h1>
+      <p>รหัสผ่านในฐานข้อมูลเก็บด้วยวิธีที่คำนวณเร็วมาก เช่น MD5 ถ้าฐานข้อมูลหลุด คนโจมตีจะเดารหัสจริงออกได้เกือบทั้งหมด</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กฐานข้อมูลของคุณ</h2>
+      <div class="command"><code>SELECT LEFT(password, 12), LENGTH(password), COUNT(*)
+  FROM users GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 5;</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่"><mark>7c6a180b3689</mark>   32   <mark>214</mark>
+<mark>e10adc3949ba</mark>   32   <mark>187</mark></pre>
+      <p>ยาว 32 ตัวมักเป็น MD5 และ 64 ตัวมักเป็น SHA-256 ถ้ามีค่าซ้ำกันหลายคน แปลว่าไม่ได้ใส่ค่าสุ่ม แบบที่ดีจะขึ้นต้นด้วย $2y$ หรือ $argon2id$</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>โค้ดเก่าที่เขียนก่อน framework จะมีวิธีให้ หรือย้ายมาจากระบบเดิมแล้วไม่ได้เปลี่ยน</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>ฐานข้อมูลหลุดครั้งเดียว ได้รหัสของลูกค้าเกือบทุกคน</li><li>ลูกค้าใช้รหัสเดียวกันกับอีเมลหรือธนาคาร จึงโดนต่อที่อื่น</li></ul></section>
+    <section><h2>แก้ยังไง</h2><p>ใช้ Argon2id หรือ bcrypt ผ่านฟังก์ชันของ framework แล้วเปลี่ยนค่าเก่าตอนลูกค้า login</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/916.html">CWE-916 Use of Password Hash With Insufficient Computational Effort</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/">A04 Cryptographic Failures</a></dd></div>
+    <div><dt>วิธีแก้ที่แนะนำ</dt><dd><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">Password Storage</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="password-hash"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

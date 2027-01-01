@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>หน้าส่วนตัวค้างใน cache: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="หน้าส่วนตัวค้างใน cache คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=13"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=13">
+<link rel="stylesheet" href="/assets/css/home.css?v=13">
+<link rel="stylesheet" href="/assets/css/lab.css?v=13">
+<link rel="stylesheet" href="/assets/css/style.css?v=13">
+<script defer src="/assets/js/shop.js?v=13"></script>
+<script defer src="/assets/js/lab.js?v=13"></script>
+<script defer src="/assets/js/app.js?v=13"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>หน้าส่วนตัวค้างใน cache</h1>
+      <p>หน้าที่มีข้อมูลของลูกค้าถูกเบราว์เซอร์หรือ CDN เก็บไว้ คนถัดไปจึงเห็นข้อมูลนั้นโดยไม่ต้อง login</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>curl -si -b "session=&lt;ของคุณ&gt;" https://your-domain.example/account | grep -i cache-control</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">Cache-Control: <mark>public, max-age=600</mark></pre>
+      <p>หน้าที่มีข้อมูลส่วนตัวควรได้ no-store ถ้าเห็น public หรือไม่มีบรรทัดนี้เลย ให้แก้</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>ตั้ง cache ทั้งเว็บเพื่อให้เร็วขึ้น โดยไม่ได้แยกหน้าที่ต้อง login ออก</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>CDN ส่งหน้าของลูกค้าคนหนึ่งให้อีกหลายคน</li><li>เครื่องที่ใช้ร่วมกัน กด Back แล้วเห็นข้อมูลของคนก่อนหน้า</li></ul><p class="soft">ถ้าเป็นแค่ปุ่ม Back ในเครื่องส่วนตัว ผลเสียจะน้อย แต่ถ้าผ่าน CDN จะกระทบหลายคนพร้อมกัน</p></section>
+    <section><h2>แก้ยังไง</h2><p>ใส่ Cache-Control: no-store ในทุกหน้าที่ต้อง login และให้ cache เฉพาะไฟล์ที่เหมือนกันทุกคน</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/525.html">CWE-525 Use of Web Browser Cache Containing Sensitive Information</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A06_2025-Insecure_Design/">A06 Insecure Design</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/04-Authentication_Testing/06-Testing_for_Browser_Cache_Weaknesses">WSTG-ATHN-06 Browser Cache Weaknesses</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="no-store"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

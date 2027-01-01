@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>cookie ไม่มี HttpOnly และ Secure: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="cookie ไม่มี HttpOnly และ Secure คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=13"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=13">
+<link rel="stylesheet" href="/assets/css/home.css?v=13">
+<link rel="stylesheet" href="/assets/css/lab.css?v=13">
+<link rel="stylesheet" href="/assets/css/style.css?v=13">
+<script defer src="/assets/js/shop.js?v=13"></script>
+<script defer src="/assets/js/lab.js?v=13"></script>
+<script defer src="/assets/js/app.js?v=13"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>cookie ไม่มี HttpOnly และ Secure</h1>
+      <p>cookie ที่ใช้ยืนยันตัวตนไม่ได้ติดป้ายบอกเบราว์เซอร์ว่าห้าม script อ่าน และห้ามส่งผ่าน HTTP คนที่ได้ไปจึงเข้าบัญชีได้โดยไม่ต้องรู้รหัส</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>curl -si https://your-domain.example/login | grep -i set-cookie</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">Set-Cookie: <mark>session=9f2c7e51b8d0; Path=/</mark></pre>
+      <p>บรรทัดของ cookie ที่ใช้ login ควรมีคำว่า HttpOnly, Secure และ SameSite ครบทั้งสามคำ</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>framework มีค่านี้ให้ตั้ง แต่ถูกปิดไว้ตอนพัฒนาในเครื่องที่ไม่มี HTTPS แล้วลืมเปิดกลับ</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>ถ้าเว็บมีช่องโหว่ XSS จะโดนขโมย session ทันที</li><li>คนที่ดักฟังใน Wi-Fi เดียวกันเห็น session ตอนเปิดเว็บผ่าน HTTP</li></ul><p class="soft">ตัวมันเองไม่ได้เปิดทางให้ใคร แต่ทำให้ช่องโหว่อื่นเสียหายหนักขึ้นมาก</p></section>
+    <section><h2>แก้ยังไง</h2><p>ใส่ HttpOnly, Secure และ SameSite=Lax ให้ cookie ทุกตัวที่ใช้ยืนยันตัวตน</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/1004.html">CWE-1004 Sensitive Cookie Without HttpOnly Flag</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/">A02 Security Misconfiguration</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/06-Session_Management_Testing/02-Testing_for_Cookies_Attributes">WSTG-SESS-02 Cookies Attributes</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="cookie-flags"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>
