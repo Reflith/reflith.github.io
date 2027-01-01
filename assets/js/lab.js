@@ -4,6 +4,34 @@
 (() => {
 const T = window.TOPIC, $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+// โครงหน้าเหมือนกันทุกหัวข้อ เปลี่ยนแค่ข้อมูลใน TOPIC
+$('lab').innerHTML = `<div class="bench">
+<section class="work" aria-label="แก้ไข">
+  <h1>${T.title}</h1>
+  <p class="soft">เลือกวิธีแก้ กด Deploy แล้วดูว่าหน้าเว็บเปลี่ยนไปอย่างไร</p>
+  <fieldset id="opts"><legend class="step now" id="n1"><i>1</i>เลือกวิธีแก้</legend>${T.options.map(o =>
+    `<label class="option"><input type="radio" name="opt" value="${o.id}" autocomplete="off"><span><b>${o.title}</b>${o.note}</span><em class="tag"></em></label>`).join('')}</fieldset>
+  <h2 class="step" id="n2"><i>2</i>กด Deploy</h2>
+  <button class="btn big" type="button" id="deploy" disabled>Deploy</button>
+  <pre class="console" id="run" tabindex="0" role="log" aria-label="บรรทัดที่เพิ่มและ console จำลอง"></pre>
+</section>
+<section class="stage" id="stage" data-state="vuln" aria-label="ผล"><reflith-strata></reflith-strata>
+  <p class="step" id="n3"><i>3</i>ดูผล</p>
+  <div role="status"><h2 id="state"></h2><p class="why" id="why"></p></div>
+  <div class="two" id="two">${T.paths.map(p =>
+    `<div><h3>${p.label}</h3><div class="browser"><div class="bar"><i></i><i></i><i></i><div class="url"></div></div><div class="view"><iframe title="หน้าเว็บจำลอง ${p.label}" sandbox inert></iframe></div><div class="verdict"></div></div></div>`).join('')}</div>
+  <a class="use" href="#take" id="use" hidden>เอาวิธีนี้ไปใช้กับเครื่องจริง</a>
+</section></div>
+<div id="take" hidden>
+<div class="section"><div class="wrap apply">
+  <section><h2>ไฟล์ที่ต้องแก้</h2><div class="file"><header><div id="names"></div><button type="button" class="copy" id="copy"></button></header><pre id="code" tabindex="0" aria-label="เนื้อไฟล์"></pre></div></section>
+  <section><h2>ทำบนเครื่องจริง</h2><ol class="todo">${T.todo.map(([text, cmd]) =>
+    `<li>${text}${cmd ? `<div class="command"><code>${esc(cmd)}</code><button type="button">คัดลอก</button></div>` : ''}</li>`).join('')}</ol></section>
+</div></div>
+<section class="section alt"><div class="wrap"><h2>header ที่คนนอกเห็น</h2><div class="cols"><div><h3>ก่อนแก้</h3><pre class="output" id="h0"></pre></div><div><h3>หลังแก้</h3><pre class="output" id="h1"></pre></div></div></div></section>
+<section class="section"><div class="wrap"><h2>เรื่องที่มักพลาด</h2><ul class="notes cols">${T.notes.map(([head, text]) => `<li><b>${head}</b>${text}</li>`).join('')}</ul></div></section>
+</div>`;
 const mark = s => esc(s).replace(T.leaks, '<mark>$&</mark>');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, still ? 0 : ms));
@@ -36,7 +64,7 @@ function showResult() {
     const box = $('two').children[i], [level, text] = src.see[p.path];
     box.querySelector('.url').textContent = T.host + (r.location || p.path);
     box.querySelector('iframe').srcdoc = circle(end.body);
-    box.querySelector('.cap').innerHTML = icon(level) + `<span>${text}</span>`;
+    box.querySelector('.verdict').innerHTML = icon(level) + `<span>${text}</span>`;
   });
 }
 
@@ -76,7 +104,7 @@ async function deploy() {
   live = pick; file = 0; showResult();
   await wait(80); views.forEach(v => v.classList.remove('loading'));
   const v = verdict(live);
-  $('opts').querySelector(`[value=${live}]`).closest('label').querySelector('em').outerHTML = `<em class="${v}">${words[v]}</em>`;
+  $('opts').querySelector(`[value=${live}]`).closest('label').querySelector('em').outerHTML = `<em class="tag ${v}">${words[v]}</em>`;
   $('opts').disabled = false; b.textContent = 'Deploy แล้ว';
   $('use').hidden = $('take').hidden = false;
   showFiles();
@@ -99,13 +127,12 @@ async function copy(btn, text) {
   setTimeout(() => { if (/^คัดลอก(แล้ว|ไม่ได้)$/.test(btn.textContent)) btn.textContent = old; }, 1500);
 }
 
-$('opts').insertAdjacentHTML('beforeend', T.options.map(o => `<label class="opt"><input type="radio" name="opt" value="${o.id}" autocomplete="off"><span><b>${o.title}</b>${o.note}</span><em></em></label>`).join(''));
-$('two').innerHTML = T.paths.map(p => `<div><h3>${p.label}</h3><div class="browser"><div class="bar"><i></i><i></i><i></i><div class="url"></div></div><div class="view"><iframe title="หน้าเว็บจำลอง ${p.label}" sandbox inert></iframe></div><div class="cap"></div></div></div>`).join('');
 $('opts').onchange = e => choose(e.target.value);
 $('deploy').onclick = deploy;
 $('names').onclick = e => { const b = e.target.closest('button'); if (b) { file = +b.dataset.i; showFiles(); $('names').children[file].focus(); } };
 $('copy').onclick = e => { const f = option(live).files[file];
   copy(e.currentTarget, f.lines ? f.lines.filter(l => l[0] === '+').map(l => l.slice(1)).join('\n') + '\n' : f.text); };
-document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b, $(b.dataset.copy).textContent));
+document.querySelectorAll('.command button').forEach(b => b.onclick = () => copy(b, b.previousElementSibling.textContent));
+$('foot').textContent = T.foot;
 showResult(); preview();
 })();

@@ -1,0 +1,8 @@
+/* เฉพาะหน้า /style/ */
+.lead{margin:12px 0 18px;font-size:18px;max-width:46em}
+.sws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.sw{display:grid;font-size:15px}.sw i{height:72px;border-radius:8px;border:1px solid var(--line);margin-bottom:8px}.sw b{font-family:var(--head)}
+.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px clamp(24px,4vw,56px);padding-block:28px;border-top:1px solid var(--line)}
+.demo .output{margin-top:12px}.show{display:grid;gap:10px;align-content:start;justify-items:start}.show>*{width:100%}.show>.btn:not(.big){width:auto}.show reflith-top{padding-inline:0}
+.mini{padding:22px 20px;border-radius:8px;overflow:hidden}.mini h2{font-size:22px}
+@media(max-width:860px){.sws{grid-template-columns:repeat(2,minmax(0,1fr))}.demo{grid-template-columns:minmax(0,1fr)}}

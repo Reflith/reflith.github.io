@@ -6,55 +6,16 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>แก้หน้า error ตั้งต้นของ nginx</title>
 <meta name="description" content="ลองแก้หน้า error ตั้งต้นของ nginx 3 วิธี แล้วดูผลก่อนและหลังในหน้าจำลอง">
-<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 9 16 2l13 7-1 4-12 1L4 12z' fill='%23edece4'/%3E%3Cpath d='M4 15l12 2 12-3-1 6-11 2-11-3z' fill='%23e8492a'/%3E%3Cpath d='M5 22l11 3 10-3-3 5-7 3-8-3z' fill='%238b917c'/%3E%3C/svg%3E">
-<script src="/assets/theme.js?v=4"></script>
-<link rel="stylesheet" href="/assets/site.css?v=4">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=5"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=5">
+<link rel="stylesheet" href="/assets/css/lab.css?v=5">
 </head>
-<body class="lab">
-<header class="wrap top"><a href="/">หัวข้อทั้งหมด</a><button type="button" id="theme" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span>โหมดสว่าง</span></button></header>
-<main>
-<div class="bench">
-<section class="work" aria-label="แก้ไข">
-  <h1>หน้า error ตั้งต้นของ nginx</h1>
-  <p>เลือกวิธีแก้ กด Deploy แล้วดูว่าหน้าเว็บเปลี่ยนไปอย่างไร</p>
-  <fieldset id="opts"><legend class="num now" id="n1"><i>1</i>เลือกวิธีแก้</legend></fieldset>
-  <h2 class="num" id="n2"><i>2</i>กด Deploy</h2>
-  <button class="btn" type="button" id="deploy" disabled>Deploy</button>
-  <pre class="run" id="run" tabindex="0" role="log" aria-label="บรรทัดที่เพิ่มและ console จำลอง"></pre>
-</section>
-<section class="stage" id="stage" data-state="vuln" aria-label="ผล"><svg class="strata" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="/assets/strata.svg?v=4#deep"/></svg>
-  <p class="num" id="n3"><i>3</i>ดูผล</p>
-  <div role="status"><h2 id="state"></h2><p class="why" id="why"></p></div>
-  <div class="two" id="two"></div>
-  <a class="use" href="#take" id="use" hidden>เอาวิธีนี้ไปใช้กับเครื่องจริง</a>
-</section>
-</div>
-
-<div class="wrap take" id="take" hidden>
-<section><h2>ไฟล์ที่ต้องแก้</h2>
-  <div class="files">
-    <header><div id="names"></div><button type="button" class="copy" id="copy">คัดลอก</button></header>
-    <pre id="code" tabindex="0" aria-label="เนื้อไฟล์"></pre>
-  </div></section>
-<section><h2>ทำบนเครื่องจริง</h2>
-<ol class="real">
-  <li>สำรองไฟล์ config เดิม แล้ววางบรรทัดที่เพิ่มไว้ใน <code>server { }</code> ของเว็บ ถ้ามีไฟล์ html ให้วางไว้ใน <code>root</code> เดียวกัน</li>
-  <li>ตรวจ config ก่อน ผ่านแล้วค่อย reload
-    <div class="cmdline"><code id="c1">sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code><button type="button" data-copy="c1">คัดลอก</button></div></li>
-  <li>เปิดหน้าที่ไม่มีจริงบนเว็บของคุณ ควรได้ 404 พร้อมหน้าของเราเอง และไม่มีเลขรุ่นของ nginx
-    <div class="cmdline"><code id="c2">curl -si https://your-domain.example/no-such-page</code><button type="button" data-copy="c2">คัดลอก</button></div></li>
-</ol></section>
-<section class="wide"><h2>header ที่คนนอกเห็น</h2><div class="pair"><div><h3>ก่อนแก้</h3><pre id="h0"></pre></div><div><h3>หลังแก้</h3><pre id="h1"></pre></div></div></section>
-<section class="wide"><h2>เรื่องที่มักพลาด</h2>
-<ul class="care">
-  <li><b>แอปส่งหน้า error มาเอง</b>ถ้า error มาจากแอปหลัง <code>proxy_pass</code> ต้องเพิ่ม <code>proxy_intercept_errors on;</code> แต่ API ที่ตอบ error เป็น JSON จะถูกแทนด้วยหน้า html ไปด้วย</li>
-  <li><b>มี error_page อยู่ใน location แล้ว</b>บล็อกนั้นจะไม่รับค่าจาก <code>server { }</code> ต้องเพิ่มในบล็อกนั้นเอง</li>
-  <li><b>คำว่า nginx ยังอยู่ใน header</b><code>server_tokens off;</code> ซ่อนแค่เลขรุ่น ถ้าต้องการเอาชื่อออกด้วย ต้องใช้โมดูลเสริมหรือ nginx รุ่นเสียเงิน</li>
-</ul></section>
-</div>
-</main>
-<footer class="wrap foot">ร้านค้าและโดเมนในหน้านี้เป็นเรื่องสมมติ ผลลัพธ์จำลองจาก nginx 1.24.0 บน Ubuntu เครื่องของคุณอาจต่างไปตามรุ่นและ config เดิม</footer>
-<script src="/assets/topics/default-error-page.js?v=4"></script>
-<script src="/assets/lab.js?v=4"></script>
+<body>
+<reflith-top plain></reflith-top>
+<main id="lab"><noscript><p class="wrap section">หน้านี้ต้องเปิด JavaScript</p></noscript></main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+<script src="/assets/js/topics/default-error-page.js?v=5"></script>
+<script src="/assets/js/lab.js?v=5"></script>
 </body>
 </html>

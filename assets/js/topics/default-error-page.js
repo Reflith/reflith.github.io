@@ -50,6 +50,17 @@ const base = [
 const conf = add => [...base.slice(0, 4), ...(add.length ? ['', ...add.map(l => '+' + l)] : []), ...base.slice(4)];
 
 window.TOPIC = {
+  title: 'หน้า error ตั้งต้นของ nginx',
+  foot: 'ร้านค้าและโดเมนในหน้านี้เป็นเรื่องสมมติ ผลลัพธ์จำลองจาก nginx 1.24.0 บน Ubuntu เครื่องของคุณอาจต่างไปตามรุ่นและ config เดิม',
+  // ขั้นตอนบนเครื่องจริง: [คำอธิบาย, คำสั่งให้คัดลอก]
+  todo: [
+    ['สำรองไฟล์ config เดิม แล้ววางบรรทัดที่เพิ่มไว้ใน <code>server { }</code> ของเว็บ ถ้ามีไฟล์ html ให้วางไว้ใน <code>root</code> เดียวกัน'],
+    ['ตรวจ config ก่อน ผ่านแล้วค่อย reload', 'sudo nginx -t && sudo systemctl reload nginx'],
+    ['เปิดหน้าที่ไม่มีจริงบนเว็บของคุณ แล้วดูว่าไม่มีเลขรุ่นของ nginx', 'curl -si https://your-domain.example/no-such-page']],
+  notes: [
+    ['แอปส่งหน้า error มาเอง', 'ถ้า error มาจากแอปหลัง <code>proxy_pass</code> ต้องเพิ่ม <code>proxy_intercept_errors on;</code> แต่ API ที่ตอบ error เป็น JSON จะถูกแทนด้วยหน้า html ไปด้วย'],
+    ['มี error_page อยู่ใน location แล้ว', 'บล็อกนั้นจะไม่รับค่าจาก <code>server { }</code> ต้องเพิ่มในบล็อกนั้นเอง'],
+    ['คำว่า nginx ยังอยู่ใน header', '<code>server_tokens off;</code> ซ่อนแค่เลขรุ่น ถ้าต้องการเอาชื่อออกด้วย ต้องใช้โมดูลเสริมหรือ nginx รุ่นเสียเงิน']],
   host,
   // สองสถานการณ์ที่โชว์คู่กันตลอด
   paths: [{path: '/old-promo', label: 'มีคนเปิดลิงก์เสีย'}, {path: '/orders', label: 'ระบบหลังบ้านล่ม'}],
