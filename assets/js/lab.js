@@ -8,9 +8,9 @@
    on = ระบบจาก ?on= ใน URL
    setQuery = แก้ ?fix= และ ?on= ใน URL ให้ตรงกับสิ่งที่เห็น */
 window.mountLab = (root, topic, {fix, on, setQuery}) => {
-const systems = topic.systems || window.SHOP.systems, P = systems.find(s => s.id === on) || systems[0], T = topic(P);
-const dropFix = () => setQuery({fix: null});
-setQuery({on: P === systems[0] ? null : P.id});
+const systems = topic.systems || window.SHOP.systems, P = systems.find(s => s.id === (on || fix && 'laravel')) || systems[0], T = topic(P);
+const dropFix = () => setQuery({fix: null, on: P === systems[0] ? null : P.id});
+setQuery({on: P === systems[0] && !fix ? null : P.id});
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
@@ -27,7 +27,7 @@ root.innerHTML = `<nav class="rail" id="rail" data-state="vuln" aria-label="ข�
 <div class="lab"><div class="bench">
 <section class="work" aria-label="แก้ไข">
   <h2 class="name" tabindex="-1">${T.title}</h2>
-  <fieldset id="systems" class="systems"${systems.length > 1 ? '' : ' hidden'}><legend>ดูตัวอย่างของ</legend><div>${systems.map(s =>
+  <fieldset id="systems" class="systems${systems.length > 5 ? ' many' : ''}"${systems.length > 1 ? '' : ' hidden'}><legend>ดูตัวอย่างของ</legend><div>${systems.map(s =>
     `<label><input type="radio" name="system" value="${s.id}" autocomplete="off"${s === P ? ' checked' : ''}><b>${s.name}</b>${s.osName}</label>`).join('')}</div></fieldset>
   <fieldset id="opts"><legend class="step now" id="n1"><i>1</i>เลือกวิธีแก้</legend>${options.map(o =>
     `<label class="option"><input type="radio" name="opt" value="${o.id}" autocomplete="off"><span><b>${o.title}${o.best ? ' <em class="best">แนะนำ</em>' : ''}</b>${o.note}</span><em class="tag"></em></label>`).join('')}</fieldset>
@@ -201,7 +201,7 @@ $('names').onclick = e => { const b = e.target.closest('button'); if (b) { file 
 $('copy').onclick = e => { const f = option(live).files[file];
   copy(e.currentTarget, f.lines ? f.lines.filter(l => l[0] === '+').map(l => l.slice(1)).join('\n') + '\n' : f.text); };
 document.querySelectorAll('.command button').forEach(b => b.onclick = () => copy(b, b.previousElementSibling.textContent));
-$('share').onclick = e => copy(e.currentTarget, `${location.origin}${location.pathname}?fix=${live}${P === systems[0] ? '' : '&on=' + P.id}`);
+$('share').onclick = e => copy(e.currentTarget, `${location.origin}${location.pathname}?fix=${live}${systems.length > 1 ? '&on=' + P.id : ''}`);
 // เปลี่ยนระบบ: วาดใหม่ทั้งหน้าด้วยเนื้อหาของระบบนั้น ถ้าดูผลอยู่ ให้เห็นผลของวิธีเดียวกันต่อเลย
 $('systems').onchange = e => {
   const y = scrollY;

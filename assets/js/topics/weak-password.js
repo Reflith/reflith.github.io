@@ -3,6 +3,21 @@
 const {diff, code, topic} = window.SHOP;
 const ways = {
   leaked: {
+    next: [diff('app/register/route.js')`
++async function leaked(password) {
++  const sha1 = createHash('sha1').update(password).digest('hex').toUpperCase();
++  const list = await fetch('https://api.pwnedpasswords.com/range/' + sha1.slice(0, 5));
++  return (await list.text()).includes(sha1.slice(5));
++}
+-if (password.length < 6) return new Response(null, { status: 422 });
++if (password.length < 12 || await leaked(password)) return new Response(null, { status: 422 });`],
+    fastapi: [diff('routers/register.py')`
++def leaked(password: str) -> bool:
++    sha1 = hashlib.sha1(password.encode()).hexdigest().upper()
++    return sha1[5:] in httpx.get(f'https://api.pwnedpasswords.com/range/{sha1[:5]}').text
+-if len(password) < 6:
++if len(password) < 12 or leaked(password):
+    raise HTTPException(422)`],
     laravel: [diff('RegisterController.php')`
 $request->validate([
 -    'password' => ['required', 'min:6'],
@@ -31,6 +46,14 @@ $request->validate([
 -if (password.Length < 6) return Results.UnprocessableEntity();
 +if (password.Length < 12 || await Leaked(password, http)) return Results.UnprocessableEntity();`]},
   rule: {
+    next: [diff('app/register/route.js')`
+-if (password.length < 6) return new Response(null, { status: 422 });
++const strong = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w]).{8,}$/;
++if (!strong.test(password)) return new Response(null, { status: 422 });`],
+    fastapi: [diff('routers/register.py')`
+-if len(password) < 6:
++if not re.fullmatch(r'(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w]).{8,}', password):
+    raise HTTPException(422)`],
     laravel: [diff('RegisterController.php')`
 -'password' => ['required', 'min:6'],
 +'password' => ['required', Password::min(8)->mixedCase()->numbers()->symbols()],`], express: [diff('routes/register.js')`
@@ -44,6 +67,8 @@ $request->validate([
 +var strong = new Regex(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w]).{8,}$");
 +if (!strong.IsMatch(password)) return Results.UnprocessableEntity();`]}};
 const trap = {
+  next: ['ต่อรายการรหัสที่หลุดไม่ได้', 'โค้ดนี้จะ error ให้เลือกว่าจะปล่อยผ่านหรือไม่ให้ตั้งรหัส แล้วเขียนรองรับไว้'],
+  fastapi: ['เช็กแค่ความยาวใน model', '<code>Field(min_length=12)</code> ช่วยเรื่องความยาว แต่ยังต้องเทียบรายการรหัสที่หลุดเองอยู่ดี'],
   laravel: ['ต่อรายการรหัสที่หลุดไม่ได้', '<code>uncompromised()</code> จะปล่อยให้ผ่านถ้าเครื่องออกอินเทอร์เน็ตไม่ได้ ให้เปิดทางไปที่ api.pwnedpasswords.com แล้วลองจริง'],
   express: ['ต่อรายการรหัสที่หลุดไม่ได้', 'โค้ดนี้จะ error ให้เลือกว่าจะปล่อยผ่านหรือไม่ให้ตั้งรหัส แล้วเขียนรองรับไว้'],
   spring: ['ต่อรายการรหัสที่หลุดไม่ได้', 'ตัวเช็กของ Spring Security จะปล่อยให้ผ่าน ให้เปิดทางออกไปที่ api.pwnedpasswords.com แล้วลองจริง'],

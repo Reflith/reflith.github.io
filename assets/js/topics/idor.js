@@ -3,6 +3,26 @@
 const {host, page, notFound, diff, code, madeUp} = window.SHOP;
 const ways = {
   own: {
+    next: [diff('app/orders/[id]/route.js')`
+export async function GET(request, { params }) {
+  const { id } = await params;
++  const me = await currentUser();
++  if (!me) return new Response(null, { status: 401 });
+  const [[order]] = await db.execute(
+-    'SELECT * FROM orders WHERE id = ?', [id]);
++    'SELECT * FROM orders WHERE id = ? AND user_id = ?', [id, me.id]);
++  if (!order) return new Response(null, { status: 404 });
+  return Response.json(order);
+}`],
+    fastapi: [diff('routers/orders.py')`
+@router.get('/orders/{id}')
+-def show(id: int, db: SessionDep):
+-    order = db.get(Order, id)
++def show(id: int, db: SessionDep, me: CurrentUser):
++    order = db.scalar(select(Order).where(Order.id == id, Order.user_id == me.id))
+    if order is None:
+        raise HTTPException(404)
+    return order`],
     laravel: [diff('OrderController.php')`
 public function show(Request $request, $id)
 {
@@ -39,6 +59,14 @@ interface OrderRepository extends JpaRepository<Order, Integer> {
 -});
 +}).RequireAuthorization();`]},
   random: {
+    next: [diff('app/orders/route.js')`
++const id = crypto.randomUUID();
+-await db.execute('INSERT INTO orders (user_id, total) VALUES (?, ?)', [me.id, total]);
++await db.execute('INSERT INTO orders (id, user_id, total) VALUES (?, ?, ?)', [id, me.id, total]);`],
+    fastapi: [diff('models.py')`
+class Order(Base):
+-    id: Mapped[int] = mapped_column(primary_key=True)
++    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)`],
     laravel: [diff('Order.php')`
 class Order extends Model
 {
@@ -56,6 +84,13 @@ class Order extends Model
 -public int Id { get; set; }
 +public Guid Id { get; set; } = Guid.NewGuid();`]},
   mask: {
+    next: [diff('app/orders/[id]/route.js')`
+-return Response.json(order);
++const { phone, address, ...rest } = order;
++return Response.json(rest);`],
+    fastapi: [diff('routers/orders.py')`
+-return order
++return jsonable_encoder(order, exclude={'phone', 'address'})`],
     laravel: [diff('OrderController.php')`
 -return Order::findOrFail($id);
 +return Order::findOrFail($id)->makeHidden(['phone', 'address']);`], express: [diff('routes/orders.js')`
@@ -69,6 +104,8 @@ private String address;`], aspnet: [diff('Program.cs')`
 -Results.Ok(order);
 +Results.Ok(new { order.Id, order.Name, order.Total });`]}};
 const trap = {
+  next: ['เช็กแค่ใน <code>proxy.js</code>', 'บอกได้แค่ว่า login แล้วหรือยัง ต้องเช็กเจ้าของตรงที่ดึงข้อมูล และทำใน Server Action ด้วย'],
+  fastapi: ['ใส่แค่ <code>CurrentUser</code>', 'บอกแค่ว่า login แล้ว ไม่ได้บอกว่าเป็นเจ้าของ ต้องใส่เงื่อนไขเจ้าของในคำสั่งที่ดึงข้อมูลด้วย'],
   laravel: ['หลายหน้าต้องเช็กเหมือนกัน', 'ย้ายกฎไปไว้ใน Policy แล้วเรียก <code>Gate::authorize(\'view\', $order)</code> จะได้ไม่ลืมบางหน้า'],
   express: ['เช็กหลังดึงข้อมูลมาแล้ว', 'ใส่เงื่อนไขเจ้าของใน SQL เลยดีกว่า จะได้ไม่มีทางส่งของคนอื่นออกไปโดยพลาด'],
   spring: ['ใส่แค่ <code>authenticated()</code>', 'บอกแค่ว่า login แล้ว ไม่ได้บอกว่าเป็นเจ้าของ ต้องเช็กที่ตัวข้อมูลด้วย'],

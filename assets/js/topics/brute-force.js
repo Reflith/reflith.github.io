@@ -3,6 +3,23 @@
 const {host, page, diff, code, topic} = window.SHOP;
 const ways = {
   limit: {
+    next: [diff('app/login/route.js')`
++import { RateLimiterRedis } from 'rate-limiter-flexible';
++const limiter = new RateLimiterRedis({ storeClient: redis, useRedisPackage: true, points: 5, duration: 60 });
+export async function POST(request) {
+  const form = await request.formData();
++  const key = \`\${form.get('email')}|\${request.headers.get('x-real-ip')}\`;
++  try { await limiter.consume(key); }
++  catch { return new Response(null, { status: 429 }); }`],
+    fastapi: [diff('routers/login.py')`
++from limits import parse
++from limits.strategies import FixedWindowRateLimiter
++limiter = FixedWindowRateLimiter(storage)   # เก็บใน Redis
++FIVE = parse('5/minute')
+@router.post('/login')
+def login(request: Request, email: Annotated[str, Form()], password: Annotated[str, Form()]):
++    if not limiter.hit(FIVE, email, request.client.host):
++        raise HTTPException(429)`],
     laravel: [diff('AppServiceProvider.php')`
 public function boot(): void
 {
@@ -39,6 +56,16 @@ ResponseEntity<?> login(@RequestParam String email, HttpServletRequest request) 
 -app.MapPost("/login", Login);
 +app.MapPost("/login", Login).RequireRateLimiting("login");`]},
   lock: {
+    next: [diff('app/login/route.js')`
++if (user.failed_logins >= 5) return new Response(null, { status: 423 });
+if (!await argon2.verify(user.password, password)) {
++  await db.execute('UPDATE users SET failed_logins = failed_logins + 1 WHERE id = ?', [user.id]);`],
+    fastapi: [diff('routers/login.py')`
++if user.failed_logins >= 5:
++    raise HTTPException(423)
+if not password_hash.verify(password, user.password):
++    user.failed_logins += 1
++    db.commit()`],
     laravel: [diff('LoginController.php')`
 +abort_if($user->failed_logins >= 5, 423);
 if (! Hash::check($request->password, $user->password)) {
@@ -56,6 +83,8 @@ if (hasher.VerifyHashedPassword(user, user.Password, password) == Failed) {
 +    user.FailedLogins++;
 +    await db.SaveChangesAsync();`]}};
 const trap = {
+  next: ['<code>x-real-ip</code> ปลอมได้', 'ต้องให้ nginx หรือผู้ให้บริการเป็นคนเขียนทับค่านี้เสมอ ไม่อย่างนั้นคนโจมตีเปลี่ยน IP เองได้ทุกครั้ง'],
+  fastapi: ['นับแยกกันทีละ worker', 'ถ้าเก็บตัวนับในหน่วยความจำ รัน 4 worker ก็เดาได้ 4 เท่า ให้เก็บใน Redis'],
   laravel: ['นับที่ไหน', 'ตัวนับอยู่ใน cache ถ้ามีหลายเครื่องต้องใช้ cache ร่วมกัน เช่น Redis'],
   express: ['นับแยกกันทีละเครื่อง', 'ค่าตั้งต้นเก็บตัวนับในหน่วยความจำ ถ้ารันหลายตัวให้ใช้ store ที่ใช้ร่วมกัน เช่น Redis'],
   spring: ['นับแยกกันทีละเครื่อง', 'Caffeine เก็บในหน่วยความจำของแอป ถ้ารันหลายตัวให้ใช้ Redis แทน'],

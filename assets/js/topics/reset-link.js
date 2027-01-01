@@ -3,6 +3,14 @@
 const {host, page, diff, code, topic} = window.SHOP;
 const ways = {
   fixed: {
+    next: [diff('app/forgot/route.js')`
+-const link = \`https://\${request.headers.get('host')}/reset?token=\${token}\`;
++const link = \`\${process.env.BASE_URL}/reset?token=\${token}\`;`, diff('.env')`
++BASE_URL=https://shop.example.com`],
+    fastapi: [diff('routers/forgot.py')`
+-link = f"https://{request.headers['host']}/reset?token={token}"
++link = f'{settings.base_url}/reset?token={token}'`, diff('.env')`
++BASE_URL=https://shop.example.com`],
     laravel: [diff('.env')`
 -APP_URL=http://localhost
 +APP_URL=https://shop.example.com`, diff('AppServiceProvider.php')`
@@ -28,6 +36,13 @@ public function boot(): void
 -var link = $"https://{request.Host}/reset?token={token}";
 +var link = $"{builder.Configuration["AppUrl"]}/reset?token={token}";`]},
   hosts: {
+    next: [diff('proxy.js')`
+export function proxy(request) {
++  if (request.headers.get('host') !== 'shop.example.com')
++    return new Response(null, { status: 400 });
+}`],
+    fastapi: [diff('main.py')`
++app.add_middleware(TrustedHostMiddleware, allowed_hosts=['shop.example.com'])`],
     laravel: [diff('bootstrap/app.php')`
 ->withMiddleware(function (Middleware $middleware) {
 +    $middleware->trustHosts(at: ['^shop\.example\.com$'], subdomains: false);
@@ -46,6 +61,12 @@ public function boot(): void
 +  "AllowedHosts": "shop.example.com"
 }`]},
   expire: {
+    next: [diff('app/forgot/route.js')`
+-const expires = Date.now() + 24 * 60 * 60 * 1000;
++const expires = Date.now() + 10 * 60 * 1000;`],
+    fastapi: [diff('routers/forgot.py')`
+-expires = datetime.now(UTC) + timedelta(days=1)
++expires = datetime.now(UTC) + timedelta(minutes=10)`],
     laravel: [diff('config/auth.php')`
 -'expire' => 1440,
 +'expire' => 10,`], express: [diff('routes/forgot.js')`
@@ -56,6 +77,8 @@ public function boot(): void
 -var expires = DateTime.UtcNow.AddDays(1);
 +var expires = DateTime.UtcNow.AddMinutes(10);`]}};
 const trap = {
+  next: ['<code>x-forwarded-host</code>', 'โค้ดตัวอย่างหลายแห่งสร้างลิงก์จากค่านี้ ซึ่งคนส่งตั้งเองได้เหมือน Host'],
+  fastapi: ['<code>request.url_for()</code>', 'สร้างลิงก์เต็มจาก Host ที่ส่งมาเหมือนกัน ในอีเมลให้ต่อจากค่าที่ตั้งไว้เอง'],
   laravel: ['<code>trustHosts</code> ไม่ทำงานในเครื่องตัวเอง', 'Laravel ข้ามการเช็กนี้เมื่อ <code>APP_ENV=local</code> ต้องลองบนเครื่องที่ตั้งเป็น production'],
   express: ['<code>req.hostname</code> ก็โดนเหมือนกัน', 'ถ้าเปิด trust proxy ค่านี้จะมาจาก X-Forwarded-Host ที่คนส่งตั้งเองได้'],
   spring: ['<code>forward-headers-strategy</code>', 'ถ้าเปิดไว้ Spring จะเชื่อ X-Forwarded-Host ด้วย ให้ proxy ตัวหน้าลบ header นี้จากคนนอกก่อน'],

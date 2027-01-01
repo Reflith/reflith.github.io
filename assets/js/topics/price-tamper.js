@@ -3,6 +3,24 @@
 const {host, page, diff, code, topic} = window.SHOP;
 const ways = {
   server: {
+    next: [diff('app/checkout/route.js')`
+-const total = order.price * order.qty;
++const qty = Number(order.qty);
++if (!Number.isInteger(qty) || qty < 1 || qty > 99) return new Response(null, { status: 400 });
++const [[product]] = await db.execute('SELECT price FROM products WHERE id = ?', [order.product_id]);
++if (!product) return new Response(null, { status: 404 });
++const total = product.price * qty;`],
+    fastapi: [diff('routers/checkout.py')`
+class Item(BaseModel):
+    product_id: int
+-    price: int
+-    qty: int
++    qty: int = Field(ge=1, le=99)`, diff('routers/checkout.py (ต่อ)')`
+-total = item.price * item.qty
++product = db.get(Product, item.product_id)
++if product is None:
++    raise HTTPException(404)
++total = product.price * item.qty`],
     laravel: [diff('CheckoutController.php')`
 -$total = $request->price * $request->qty;
 +$data = $request->validate([
@@ -29,6 +47,12 @@ const ways = {
 +if (price is null) return Results.NotFound();
 +var total = price * order.Qty;`]},
   range: {
+    next: [diff('app/checkout/route.js')`
++if (!(order.price > 0)) return new Response(null, { status: 400 });
+const total = order.price * order.qty;`],
+    fastapi: [diff('routers/checkout.py')`
+-    price: int
++    price: int = Field(ge=1)`],
     laravel: [diff('CheckoutController.php')`
 +$request->validate(['price' => 'required|integer|min:1']);
 $total = $request->price * $request->qty;`], express: [diff('routes/checkout.js')`
@@ -39,6 +63,8 @@ int total = order.price() * order.qty();`], aspnet: [diff('Program.cs')`
 +if (order.Price < 1) return Results.BadRequest();
 var total = order.Price * order.Qty;`]}};
 const trap = {
+  next: ['Server Action ก็รับค่าจากผู้ใช้', 'ค่าใน <code>formData</code> แก้ได้เหมือน API ทุกอย่าง รวมถึงช่องที่ซ่อนไว้'],
+  fastapi: ['ใช้ <code>float</code> กับเงิน', 'ปัดเศษผิดได้ ให้เก็บเป็นสตางค์แบบจำนวนเต็ม หรือใช้ <code>Decimal</code>'],
   laravel: ['จำนวนติดลบ', '<code>integer</code> อย่างเดียวรับ -1 ได้ ต้องมี <code>between</code> หรือ <code>min:1</code> ด้วย'],
   express: ['ค่าที่ได้เป็นข้อความ', 'ค่าจากฟอร์มเป็น string เสมอ แปลงเป็นตัวเลขแล้วเช็กว่าเป็นจำนวนเต็มก่อนคูณ'],
   spring: ['ใช้ <code>double</code> กับเงิน', 'ปัดเศษผิดได้ ให้เก็บเป็นสตางค์แบบจำนวนเต็ม หรือใช้ <code>BigDecimal</code>'],

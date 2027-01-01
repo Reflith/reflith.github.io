@@ -4,6 +4,15 @@ const {diff, code, topic} = window.SHOP;
 const env = diff('.env'), js = diff('app.js'), prop = diff('application.properties'), cs = diff('Program.cs');
 const ways = {
   all: {
+    next: [diff('app/login/route.js')`
+-(await cookies()).set('session', id);
++(await cookies()).set('session', id, {
++  httpOnly: true, secure: true, sameSite: 'lax', path: '/',
++});`],
+    fastapi: [diff('routers/login.py')`
+-response.set_cookie('session', session_id)
++response.set_cookie('session', session_id,
++                    httponly=True, secure=True, samesite='lax')`],
     laravel: [env`
 -SESSION_HTTP_ONLY=false
 -SESSION_SECURE_COOKIE=false
@@ -31,6 +40,12 @@ builder.Services.AddAuthentication("Cookies").AddCookie(o => {
 +    o.Cookie.SameSite = SameSiteMode.Lax;
 });`]},
   httponly: {
+    next: [diff('app/login/route.js')`
+-(await cookies()).set('session', id);
++(await cookies()).set('session', id, { httpOnly: true });`],
+    fastapi: [diff('routers/login.py')`
+-response.set_cookie('session', session_id)
++response.set_cookie('session', session_id, httponly=True)`],
     laravel: [env`
 -SESSION_HTTP_ONLY=false
 +SESSION_HTTP_ONLY=true`], express: [js`
@@ -41,14 +56,22 @@ builder.Services.AddAuthentication("Cookies").AddCookie(o => {
 -o.Cookie.HttpOnly = false;
 +o.Cookie.HttpOnly = true;`]},
   rename: {
+    next: [diff('app/login/route.js')`
+-(await cookies()).set('session', id);
++(await cookies()).set('sid', id);`],
+    fastapi: [diff('routers/login.py')`
+-response.set_cookie('session', session_id)
++response.set_cookie('sid', session_id)`],
     laravel: [env`
 +SESSION_COOKIE=sid`], express: [js`
 app.use(session({
 +  name: 'sid',`], spring: [prop`
 +server.servlet.session.cookie.name=sid`], aspnet: [cs`
 +o.Cookie.Name = "sid";`]}};
-const names = {laravel: 'laravel-session', express: 'connect.sid', spring: 'JSESSIONID', aspnet: '.AspNetCore.Cookies'};
+const names = {next: 'session', fastapi: 'session', laravel: 'laravel-session', express: 'connect.sid', spring: 'JSESSIONID', aspnet: '.AspNetCore.Cookies'};
 const trap = {
+  next: ['ค่าตั้งต้นไม่ใส่อะไรให้เลย', '<code>cookies().set()</code> ที่ไม่มีตัวเลือกจะได้ cookie ที่ script อ่านได้ ให้ทำฟังก์ชันกลางไว้ที่เดียว'],
+  fastapi: ['ค่าตั้งต้นของ <code>set_cookie</code>', 'ใส่ SameSite=lax ให้ แต่ไม่ใส่ HttpOnly กับ Secure ต้องเขียนเองทุกครั้ง'],
   laravel: ['ลืม <code>config:cache</code>', 'ถ้าเคยสร้าง cache ไว้ ค่าใหม่ใน <code>.env</code> จะยังไม่มีผลจนกว่าจะสร้างใหม่'],
   express: ['login ไม่ติดหลังใส่ <code>secure</code>', 'ถ้าอยู่หลัง nginx ต้องมี <code>trust proxy</code> ไม่อย่างนั้น Express คิดว่าเป็น HTTP แล้วไม่ส่ง cookie ให้'],
   spring: ['cookie ที่สร้างเอง', 'ค่าชุดนี้มีผลกับ <code>JSESSIONID</code> เท่านั้น cookie ที่สร้างในโค้ดต้องตั้งเองทีละตัว'],

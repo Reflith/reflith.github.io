@@ -3,6 +3,28 @@
 const {host, diff, code, madeUp} = window.SHOP;
 const ways = {
   check: {
+    next: [diff('app/api/users/route.js')`
+export async function POST(request) {
+-  return Response.json(await createUser(await request.json()), { status: 201 });
++  const me = await currentUser();
++  if (!me) return new Response(null, { status: 401 });
++  const { name, email, role } = await request.json();
++  if (!['customer', 'admin'].includes(role)) return new Response(null, { status: 400 });
++  if (role !== 'customer' && me.role !== 'admin') return new Response(null, { status: 403 });
++  return Response.json(await createUser({ name, email, role }), { status: 201 });
+}`],
+    fastapi: [diff('routers/users.py')`
++class NewUser(BaseModel):
++    name: str
++    email: EmailStr
++    role: Literal['customer', 'admin'] = 'customer'
+@router.post('/api/users', status_code=201)
+-def create(data: dict):
+-    return create_user(**data)
++def create(data: NewUser, me: CurrentUser):
++    if data.role != 'customer' and me.role != 'admin':
++        raise HTTPException(403)
++    return create_user(**data.model_dump())`],
     laravel: [diff('UserController.php')`
 -User::create($request->all());
 +$data = $request->validate([
@@ -47,6 +69,18 @@ const ways = {
 +}).RequireAuthorization();
 +record NewUser(string Name, string Email, string Role);`]},
   drop: {
+    next: [diff('app/api/users/route.js')`
+-return Response.json(await createUser(await request.json()), { status: 201 });
++const { name, email } = await request.json();
++return Response.json(await createUser({ name, email, role: 'customer' }), { status: 201 });`],
+    fastapi: [diff('routers/users.py')`
++class NewUser(BaseModel):
++    name: str
++    email: EmailStr
+-def create(data: dict):
+-    return create_user(**data)
++def create(data: NewUser):
++    return create_user(**data.model_dump(), role='customer')`],
     laravel: [diff('UserController.php')`
 -User::create($request->all());
 +User::create([...$request->only('name', 'email'), 'role' => 'customer']);`],
@@ -63,6 +97,8 @@ const ways = {
 -db.Users.Add(body);
 +db.Users.Add(new User { Name = body.Name, Email = body.Email, Role = "customer" });`]}};
 const trap = {
+  next: ['<code>...body</code>', 'การกระจายค่าทั้งก้อนเข้าฐานข้อมูลเท่ากับให้ผู้ใช้เลือกคอลัมน์เอง ให้หยิบทีละช่อง'],
+  fastapi: ['ใช้ model เดียวกับตารางรับข้อมูล', 'ผู้ใช้จะตั้งได้ทุกคอลัมน์ ให้แยก model สำหรับรับเข้าออกจาก model ของตาราง'],
   laravel: ['<code>$fillable</code> อย่างเดียวไม่พอ', 'ถ้ามี <code>role</code> อยู่ใน <code>$fillable</code> และใช้ <code>$request->all()</code> ผู้ใช้ก็ตั้งเองได้ ต้องเช็กสิทธิ์คนสร้างด้วย'],
   express: ['<code>...req.body</code>', 'การกระจายค่าทั้งก้อนเข้าฐานข้อมูลเท่ากับให้ผู้ใช้เลือกคอลัมน์เอง ให้หยิบทีละช่อง'],
   spring: ['รับ Entity ตรงๆ', 'ทุกช่องใน Entity กลายเป็นช่องที่ผู้ใช้ส่งได้ ให้แยก record สำหรับรับข้อมูล'],

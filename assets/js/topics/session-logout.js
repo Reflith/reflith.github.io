@@ -3,6 +3,22 @@
 const {diff, code, topic} = window.SHOP;
 const ways = {
   server: {
+    next: [diff('app/logout/route.js')`
+export async function POST() {
+  const jar = await cookies();
++  await db.execute('DELETE FROM sessions WHERE id = ?', [jar.get('session')?.value ?? '']);
+  jar.delete('session');
+  redirect('/login');
+}`],
+    fastapi: [diff('routers/logout.py')`
+@router.post('/logout')
+-def logout():
++def logout(db: SessionDep, session: Annotated[str, Cookie()] = ''):
++    db.execute(delete(UserSession).where(UserSession.id == session))
++    db.commit()
+    response = RedirectResponse('/login', 303)
+    response.delete_cookie('session')
+    return response`],
     laravel: [diff('LogoutController.php')`
 public function __invoke(Request $request)
 {
@@ -44,6 +60,12 @@ app.MapPost("/logout", async (HttpContext http) => {
     return Results.Redirect("/login");
 });`]},
   short: {
+    next: [diff('lib/session.js')`
+-const MAX_AGE = 7 * 24 * 60 * 60;
++const MAX_AGE = 15 * 60;`],
+    fastapi: [diff('session.py')`
+-MAX_AGE = timedelta(days=7)
++MAX_AGE = timedelta(minutes=15)`],
     laravel: [diff('.env')`
 -SESSION_LIFETIME=10080
 +SESSION_LIFETIME=15`], express: [diff('app.js')`
@@ -56,6 +78,8 @@ app.use(session({
 -o.ExpireTimeSpan = TimeSpan.FromDays(7);
 +o.ExpireTimeSpan = TimeSpan.FromMinutes(15);`]}};
 const trap = {
+  next: ['ใช้ iron-session หรือ Auth.js แบบ JWT', 'ข้อมูลอยู่ใน cookie ทั้งหมด server ลบให้ไม่ได้ ต้องเก็บ session ในฐานข้อมูลถึงจะยกเลิกได้ทันที'],
+  fastapi: ['<code>request.session.clear()</code>', '<code>SessionMiddleware</code> เก็บข้อมูลไว้ใน cookie ทั้งหมด cookie เดิมจึงยังใช้ได้หลัง logout ต้องเก็บ session ในฐานข้อมูลแทน'],
   laravel: ['ออกจากทุกเครื่อง', 'ใช้ <code>Auth::logoutOtherDevices()</code> ตอนลูกค้าเปลี่ยนรหัสผ่าน'],
   express: ['เก็บ session ไว้ในหน่วยความจำ', 'ค่าตั้งต้นของ express-session ไม่เหมาะกับเครื่องจริง ให้ใช้ Redis หรือฐานข้อมูล จะได้ลบจากทุกเครื่องพร้อมกัน'],
   spring: ['Spring Security ทำให้อยู่แล้ว', 'ถ้าใช้ <code>http.logout()</code> ระบบจะลบ session ให้เอง ปัญหามักเกิดตอนเขียนหน้า logout เอง'],

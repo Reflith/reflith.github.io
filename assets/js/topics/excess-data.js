@@ -3,6 +3,19 @@
 const {host, page, diff, code, topic} = window.SHOP;
 const ways = {
   pick: {
+    next: [diff('app/api/me/route.js')`
+const [[user]] = await db.execute('SELECT * FROM users WHERE id = ?', [me.id]);
+-return Response.json(user);
++const { name, email } = user;
++return Response.json({ name, email });`],
+    fastapi: [diff('routers/me.py')`
++class MeView(BaseModel):
++    name: str
++    email: str
+-@router.get('/api/me')
++@router.get('/api/me', response_model=MeView)
+def me(user: CurrentUser):
+    return user`],
     laravel: [diff('UserResource.php')`
 +class UserResource extends JsonResource
 +{
@@ -27,6 +40,13 @@ const [[user]] = await db.execute('SELECT * FROM users WHERE id = ?', [req.user.
 +return Results.Ok(new MeView(user.Name, user.Email));
 +record MeView(string Name, string Email);`]},
   hide: {
+    next: [diff('app/api/me/route.js')`
+-return Response.json(user);
++delete user.password;
++return Response.json(user);`],
+    fastapi: [diff('routers/me.py')`
+-return user
++return jsonable_encoder(user, exclude={'password'})`],
     laravel: [diff('User.php')`
 +protected $hidden = ['password'];`], express: [diff('routes/me.js')`
 -res.json(user);
@@ -37,6 +57,8 @@ public String password;`], aspnet: [diff('User.cs')`
 +[JsonIgnore]
 public string Password { get; set; }`]}};
 const trap = {
+  next: ['ค่าที่ส่งให้ Client Component', 'props ทุกตัวถูกส่งไปที่เบราว์เซอร์ ส่ง <code>user</code> ทั้งก้อนให้ <code>\'use client\'</code> ก็หลุดเหมือนกัน'],
+  fastapi: ['คืน object ของฐานข้อมูลตรงๆ', 'ใส่ <code>response_model</code> ทุก route FastAPI จะตัดช่องที่ไม่ได้เขียนไว้ออกให้เอง'],
   laravel: ['ข้อมูลที่โหลดติดมา', 'ถ้ามีการเรียก <code>load(\'orders\')</code> ไว้ก่อน ของข้างในจะถูกส่งไปด้วยทั้งหมด ให้เลือกช่องของมันเหมือนกัน'],
   express: ['<code>SELECT *</code>', 'เลือกเฉพาะคอลัมน์ที่ใช้ตั้งแต่ใน SQL จะเร็วขึ้นและหลุดยากขึ้นด้วย'],
   spring: ['คืน Entity ตรงๆ', 'ความสัมพันธ์ทุกตัวจะถูกดึงมาด้วย ให้แยก record สำหรับส่งออกเสมอ'],

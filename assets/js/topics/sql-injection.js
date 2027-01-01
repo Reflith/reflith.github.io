@@ -5,6 +5,16 @@ const all = [['1001', 'manee@example.com', '590'], ['1002', 'piti@example.com', 
 const list = (q, rows) => page(`<h1>ค้นคำสั่งซื้อ</h1><label><i style="max-width:none">${q}</i></label>${rows.length ? `<table><tr><th>เลขที่</th><th>อีเมล</th><th>ยอด</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td>${rows.length > 1 ? `<mark>${r[1]}</mark>` : r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>` : '<p>ไม่พบคำสั่งซื้อ</p>'}`);
 const ways = {
   bind: {
+    next: [diff('app/orders/route.js')`
+-await db.query(\`SELECT * FROM orders WHERE email = '\${email}'\`);
++await db.execute('SELECT * FROM orders WHERE email = ?', [email]);
+-await db.query(\`SELECT * FROM orders WHERE id = \${id}\`);
++await db.execute('SELECT * FROM orders WHERE id = ?', [id]);`],
+    fastapi: [diff('routers/orders.py')`
+-db.execute(text(f"SELECT * FROM orders WHERE email = '{email}'"))
++db.execute(text('SELECT * FROM orders WHERE email = :email'), {'email': email})
+-db.execute(text(f'SELECT * FROM orders WHERE id = {id}'))
++db.execute(text('SELECT * FROM orders WHERE id = :id'), {'id': id})`],
     laravel: [diff('OrderController.php')`
 -DB::select("SELECT * FROM orders WHERE email = '$email'");
 +DB::select('SELECT * FROM orders WHERE email = ?', [$email]);
@@ -26,6 +36,16 @@ const ways = {
 -await db.QueryAsync<Order>($"SELECT * FROM orders WHERE id = {id}");
 +await db.QueryAsync<Order>("SELECT * FROM orders WHERE id = @id", new { id });`]},
   orm: {
+    next: [diff('app/orders/route.js')`
+-await db.query(\`SELECT * FROM orders WHERE email = '\${email}'\`);
++await prisma.order.findMany({ where: { email } });
+-await db.query(\`SELECT * FROM orders WHERE id = \${id}\`);
++await prisma.order.findMany({ where: { id: Number(id) || 0 } });`],
+    fastapi: [diff('routers/orders.py')`
+-db.execute(text(f"SELECT * FROM orders WHERE email = '{email}'"))
++db.scalars(select(Order).where(Order.email == email)).all()
+-db.execute(text(f'SELECT * FROM orders WHERE id = {id}'))
++db.get(Order, id)`],
     laravel: [diff('OrderController.php')`
 -DB::select("SELECT * FROM orders WHERE email = '$email'");
 +Order::where('email', $email)->get();
@@ -50,6 +70,16 @@ const ways = {
 -await db.QueryAsync<Order>($"SELECT * FROM orders WHERE id = {id}");
 +await shop.Orders.FindAsync(id);`]},
   strip: {
+    next: [diff('app/orders/route.js')`
++email = email.replaceAll("'", '');
++id = id.replaceAll("'", '');
+await db.query(\`SELECT * FROM orders WHERE email = '\${email}'\`);
+await db.query(\`SELECT * FROM orders WHERE id = \${id}\`);`],
+    fastapi: [diff('routers/orders.py')`
++email = email.replace("'", '')
++id = id.replace("'", '')
+db.execute(text(f"SELECT * FROM orders WHERE email = '{email}'"))
+db.execute(text(f'SELECT * FROM orders WHERE id = {id}'))`],
     laravel: [diff('OrderController.php')`
 +$email = str_replace("'", '', $email);
 +$id = str_replace("'", '', $id);
@@ -70,8 +100,10 @@ jdbc.queryForList("SELECT * FROM orders WHERE id = " + id);`],
 +id = id.Replace("'", "");
 await db.QueryAsync<Order>($"SELECT * FROM orders WHERE email = '{email}'");
 await db.QueryAsync<Order>($"SELECT * FROM orders WHERE id = {id}");`]}};
-const find = {laravel: `grep -rnE "(DB::(select|raw|statement)|whereRaw|orderByRaw)\\(.*\\$" app/`, express: 'grep -rnE "(query|raw)\\(\\`" --include=*.js . --exclude-dir=node_modules', spring: `grep -rnE '(query|execute|Query).*" ?\\+' src/main/java`, aspnet: `grep -rnE '(Query|Execute|FromSqlRaw)[A-Za-z<>]*\\(\\$"' --include=*.cs .`};
+const find = {next: 'grep -rnE "(query|RawUnsafe)\\(" app/ lib/', fastapi: `grep -rnE "(execute|text)\\(f[\\"']" --include=*.py .`, laravel: `grep -rnE "(DB::(select|raw|statement)|whereRaw|orderByRaw)\\(.*\\$" app/`, express: 'grep -rnE "(query|raw)\\(\\`" --include=*.js . --exclude-dir=node_modules', spring: `grep -rnE '(query|execute|Query).*" ?\\+' src/main/java`, aspnet: `grep -rnE '(Query|Execute|FromSqlRaw)[A-Za-z<>]*\\(\\$"' --include=*.cs .`};
 const trap = {
+  next: ['ใช้ Prisma แล้วยังพลาดได้', '<code>$queryRawUnsafe</code> รับ SQL ตรงๆ ให้ใช้ <code>$queryRaw</code> แบบ template ซึ่งแยกค่าให้เอง'],
+  fastapi: ['<code>text()</code> ที่เป็น f-string', 'ตัว f หน้าข้อความทำให้ค่าถูกต่อเข้าไปก่อนถึงฐานข้อมูล ให้ใช้ <code>:ชื่อ</code> แล้วส่งค่าแยก'],
   laravel: ['ใช้ Eloquent แล้วยังพลาดได้', '<code>whereRaw</code>, <code>orderByRaw</code> และ <code>DB::raw</code> รับ SQL ตรงๆ ต้องส่งค่าแยกเหมือนกัน'],
   express: ['<code>query</code> กับ <code>execute</code>', 'ใน mysql2 <code>execute</code> ส่งค่าแยกจากคำสั่งจริง และควรเช็กว่าค่าที่รับมาเป็นข้อความ ไม่ใช่ object'],
   spring: ['ใช้ JPA แล้วยังพลาดได้', '<code>@Query</code> ที่ต่อข้อความเองก็โดนได้ ให้ใช้ <code>:email</code> แล้วส่งค่าด้วย <code>@Param</code>'],
@@ -82,8 +114,8 @@ const trap = {
   const respond = (opt, path) => {
     const isText = path === '/email', open = !opt || (opt === 'strip' && !isText), q = isText ? text : num;
     const sql = opt === 'bind' || opt === 'orm' ? `SELECT * FROM orders WHERE ${isText ? 'email' : 'id'} = ?\nค่าที่ส่งแยก: ${q}` : isText ? `SELECT * FROM orders WHERE email = '${opt === 'strip' ? text.replaceAll("'", '') : text}'` : `SELECT * FROM orders WHERE id = ${num}`;
-    // ส่งค่าแยก: MariaDB อ่าน "1001 OR 1=1" เป็นเลข 1001 จึงได้รายการเดียว ส่วน Spring และ ASP.NET ไม่รับค่าที่ไม่ใช่ตัวเลขตั้งแต่ต้น
-    const one = !isText && !(opt === 'orm' && /spring|aspnet/.test(P.id));
+    // ส่งค่าแยก: MariaDB อ่าน "1001 OR 1=1" เป็นเลข 1001 จึงได้รายการเดียว ส่วน ORM ของ Next.js, Spring และ ASP.NET ไม่รับค่าที่ไม่ใช่ตัวเลขตั้งแต่ต้น
+    const one = !isText && !(opt === 'orm' && /next|spring|aspnet/.test(P.id));
     return {url: host + '/admin/orders', open, sql, body: list(q, open ? all : one ? [all[0]] : [])};
   };
   return {

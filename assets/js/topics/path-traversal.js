@@ -3,6 +3,17 @@
 const {host, page, notFound, oops, diff, code, topic} = window.SHOP;
 const ways = {
   base: {
+    next: [diff('app/invoice/route.js')`
+-const file = path.join(INVOICES, name);
++const file = path.resolve(INVOICES, name);
++if (!file.startsWith(INVOICES + path.sep)) return new Response(null, { status: 404 });
+return new Response(await readFile(file));`],
+    fastapi: [diff('routers/invoice.py')`
+-return FileResponse(INVOICES / file)
++path = (INVOICES / file).resolve()
++if not path.is_relative_to(INVOICES) or not path.is_file():
++    raise HTTPException(404)
++return FileResponse(path)`],
     laravel: [diff('config/filesystems.php')`
 'disks' => [
 +    'invoices' => ['driver' => 'local', 'root' => storage_path('app/private/invoices')],
@@ -23,6 +34,20 @@ return ResponseEntity.ok(new FileSystemResource(file));`],
 +if (!file.StartsWith(root)) return Results.NotFound();
 return Results.File(file);`]},
   id: {
+    next: [diff('app/invoice/route.js')`
+-const name = searchParams.get('file');
++const [[invoice]] = await db.execute(
++  'SELECT file FROM invoices WHERE id = ? AND user_id = ?', [searchParams.get('id'), me.id]);
++if (!invoice) return new Response(null, { status: 404 });
++const name = invoice.file;`],
+    fastapi: [diff('routers/invoice.py')`
+-def invoice(file: str):
+-    return FileResponse(INVOICES / file)
++def invoice(id: int, db: SessionDep, me: CurrentUser):
++    row = db.scalar(select(Invoice).where(Invoice.id == id, Invoice.user_id == me.id))
++    if row is None:
++        raise HTTPException(404)
++    return FileResponse(INVOICES / row.file)`],
     laravel: [diff('InvoiceController.php')`
 -$path = storage_path('app/private/invoices/'.$request->file);
 +$invoice = $request->user()->invoices()->findOrFail($request->id);
@@ -40,12 +65,18 @@ return Results.File(file);`]},
 +if (invoice is null) return Results.NotFound();
 +var file = Path.Combine(root, invoice.File);`]},
   strip: {
+    next: [diff('app/invoice/route.js')`
++const name = searchParams.get('file').replaceAll('../', '');`],
+    fastapi: [diff('routers/invoice.py')`
++file = file.replace('../', '')`],
     laravel: [diff('InvoiceController.php')`
 +$file = str_replace('../', '', $request->file);`], express: [diff('routes/invoice.js')`
 +const name = req.query.file.replaceAll('../', '');`], spring: [diff('InvoiceController.java')`
 +name = name.replace("../", "");`], aspnet: [diff('Program.cs')`
 +name = name.Replace("../", "");`]}};
 const trap = {
+  next: ['<code>path.join</code> ไม่ได้กันอะไร', 'แค่รวมที่อยู่แล้วตัด <code>..</code> ให้สั้นลง ผลลัพธ์จึงออกนอกโฟลเดอร์ได้'],
+  fastapi: ['ส่งที่อยู่เต็มมาก็โดน', '<code>INVOICES / \'/etc/passwd\'</code> ใน Python ได้ <code>/etc/passwd</code> เลย ไม่ต้องใช้ ../ ด้วยซ้ำ'],
   laravel: ['ใช้ disk <code>local</code> ตัวเดิม', 'disk กันได้แค่ไม่ให้ออกนอก root ของมัน ถ้า root คือ <code>app/private</code> ทั้งก้อน ไฟล์อื่นในนั้นยังเปิดได้ ต้องแยก disk'],
   express: ['<code>path.join</code> ไม่ได้กันอะไร', 'แค่รวมที่อยู่แล้วตัด <code>..</code> ให้สั้นลง ผลลัพธ์จึงออกนอกโฟลเดอร์ได้'],
   spring: ['ลืม <code>normalize()</code>', '<code>startsWith</code> เทียบทีละส่วนโดยไม่แปล <code>..</code> ถ้าไม่ normalize ก่อนจะผ่านทุกครั้ง'],

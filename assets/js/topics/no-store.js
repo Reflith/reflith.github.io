@@ -3,6 +3,25 @@
 const {host, page, diff, code, topic} = window.SHOP;
 const ways = {
   nostore: {
+    next: [diff('next.config.js')`
+async headers() {
+  return [{
+-    source: '/:path*',
+-    headers: [{ key: 'Cache-Control', value: 'public, max-age=600' }],
++    source: '/account/:path*',
++    headers: [{ key: 'Cache-Control', value: 'no-store' }],
+  }];
+}`],
+    fastapi: [diff('main.py')`
+-@app.middleware('http')
+-async def cache(request, call_next):
+-    response = await call_next(request)
+-    response.headers['Cache-Control'] = 'public, max-age=600'
+-    return response`, diff('routers/account.py')`
++def no_store(response: Response):
++    response.headers['Cache-Control'] = 'no-store'
+-router = APIRouter()
++router = APIRouter(dependencies=[Depends(no_store)])`],
     laravel: [diff('routes/web.php')`
 -Route::middleware(['auth', 'cache.headers:public;max_age=600'])->group(function () {
 +Route::middleware(['auth', 'cache.headers:no_store;private'])->group(function () {
@@ -22,6 +41,12 @@ app.MapGet("/account", (HttpResponse response) => {
 -    response.Headers.CacheControl = "public, max-age=600";
 +    response.Headers.CacheControl = "no-store";`]},
   priv: {
+    next: [diff('next.config.js')`
+-value: 'public, max-age=600'
++value: 'private, max-age=600'`],
+    fastapi: [diff('main.py')`
+-response.headers['Cache-Control'] = 'public, max-age=600'
++response.headers['Cache-Control'] = 'private, max-age=600'`],
     laravel: [diff('routes/web.php')`
 -'cache.headers:public;max_age=600'
 +'cache.headers:private;max_age=600'`], express: [diff('app.js')`
@@ -31,8 +56,10 @@ app.MapGet("/account", (HttpResponse response) => {
 +.cacheControl(CacheControl.maxAge(10, TimeUnit.MINUTES).cachePrivate())`], aspnet: [diff('Program.cs')`
 -response.Headers.CacheControl = "public, max-age=600";
 +response.Headers.CacheControl = "private, max-age=600";`]}};
-const header = {laravel: ['max-age=600, public', 'no-store, private', 'max-age=600, private'], express: ['public, max-age=600', 'no-store', 'private, max-age=600'], spring: ['max-age=600, public', 'no-cache, no-store, max-age=0, must-revalidate', 'max-age=600, private'], aspnet: ['public, max-age=600', 'no-store', 'private, max-age=600']};
+const header = {next: ['public, max-age=600', 'no-store', 'private, max-age=600'], fastapi: ['public, max-age=600', 'no-store', 'private, max-age=600'], laravel: ['max-age=600, public', 'no-store, private', 'max-age=600, private'], express: ['public, max-age=600', 'no-store', 'private, max-age=600'], spring: ['max-age=600, public', 'no-cache, no-store, max-age=0, must-revalidate', 'max-age=600, private'], aspnet: ['public, max-age=600', 'no-store', 'private, max-age=600']};
 const trap = {
+  next: ['หน้าที่ไม่ได้ตั้งอะไรเลย', 'หน้าที่อ่าน cookie ได้ <code>no-store</code> จาก Next.js อยู่แล้ว ปัญหามักเกิดจากกฎใน <code>next.config.js</code> ที่เขียนทับทั้งเว็บ'],
+  fastapi: ['หน้าที่ไม่ได้ตั้งอะไรเลย', 'FastAPI ไม่ส่ง Cache-Control ให้ เบราว์เซอร์และ CDN เลือกเองว่าจะเก็บไหม หน้าส่วนตัวจึงควรตั้งให้ชัด'],
   laravel: ['หน้าที่ไม่ได้ตั้งอะไรเลย', 'Laravel ส่ง <code>no-cache, private</code> ให้ ซึ่ง CDN ไม่เก็บ แต่ปุ่ม Back ในบางเบราว์เซอร์ยังเห็นหน้าเดิม'],
   express: ['หน้าที่ไม่ได้ตั้งอะไรเลย', 'Express ส่งแค่ ETag เบราว์เซอร์และ CDN เลือกเองว่าจะเก็บไหม หน้าส่วนตัวจึงควรตั้งให้ชัด'],
   spring: ['มีคนปิดค่าที่ให้มา', 'ค้นหา <code>cacheControl(c -> c.disable())</code> ใน SecurityConfig ถ้ามี ให้เอาออก'],

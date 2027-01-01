@@ -3,6 +3,15 @@
 const {page, diff, code, topic, madeUp} = window.SHOP;
 const ways = {
   prefix: {
+    next: [diff('app/export/route.js')`
++const safe = v => /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
+-const cell = v => '"' + String(v).replaceAll('"', '""') + '"';
++const cell = v => '"' + safe(String(v)).replaceAll('"', '""') + '"';`],
+    fastapi: [diff('routers/export.py')`
++def safe(v):
++    return "'" + v if v[:1] in ('=', '+', '-', '@', '\t', '\r') else v
+-writer.writerow([user.name, user.email])
++writer.writerow([safe(user.name), safe(user.email)])`],
     laravel: [diff('ExportController.php')`
 +$safe = fn ($v) => preg_match('/^[=+\-@\t\r]/', $v) ? "'".$v : $v;
 -fputcsv($out, [$user->name, $user->email], escape: '');
@@ -22,6 +31,14 @@ const ways = {
 -writer.WriteLine($"{Quote(user.Name)},{Quote(user.Email)}");
 +writer.WriteLine($"{Quote(Safe(user.Name))},{Quote(Safe(user.Email))}");`]},
   xlsx: {
+    next: [diff('app/export/route.js')`
+-return new Response(rows.map(toCsv).join('\n'));
++const sheet = new ExcelJS.Workbook().addWorksheet('users');
++rows.forEach(user => sheet.addRow([user.name, user.email]));`],
+    fastapi: [diff('routers/export.py')`
+-writer.writerow([user.name, user.email])
++cell = sheet.cell(row, 1, user.name)
++cell.data_type = 's'   # ไม่ใส่บรรทัดนี้ openpyxl จะมองเป็นสูตร`],
     laravel: [diff('ExportController.php')`
 -fputcsv($out, [$user->name, $user->email], escape: '');
 +$sheet->setCellValueExplicit("A$row", $user->name, DataType::TYPE_STRING);`], express: [diff('routes/export.js')`
@@ -33,6 +50,10 @@ const ways = {
 -writer.WriteLine($"{Quote(user.Name)},{Quote(user.Email)}");
 +sheet.Cell(row, 1).SetValue(user.Name);`]},
   equal: {
+    next: [diff('app/export/route.js')`
++const name = user.name.replace(/^=+/, '');`],
+    fastapi: [diff('routers/export.py')`
++name = user.name.lstrip('=')`],
     laravel: [diff('ExportController.php')`
 +$name = ltrim($user->name, '=');`], express: [diff('routes/export.js')`
 +const name = user.name.replace(/^=+/, '');`], spring: [diff('ExportController.java')`

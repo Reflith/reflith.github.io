@@ -3,6 +3,20 @@
 const {diff, code, topic} = window.SHOP;
 const ways = {
   slow: {
+    next: [diff('app/register/route.js')`
++import argon2 from 'argon2';
+-const hash = createHash('md5').update(password).digest('hex');
++const hash = await argon2.hash(password);`, diff('app/login/route.js')`
+-if (user.password !== md5(password)) return wrong();
++if (!await argon2.verify(user.password, password)) return wrong();`],
+    fastapi: [diff('routers/register.py')`
++from pwdlib import PasswordHash
++password_hash = PasswordHash.recommended()   # Argon2id
+-user.password = hashlib.md5(password.encode()).hexdigest()
++user.password = password_hash.hash(password)`, diff('routers/login.py')`
+-if user.password != md5(password):
++if not password_hash.verify(password, user.password):
+    raise HTTPException(401)`],
     laravel: [diff('RegisterController.php')`
 -$user->password = md5($request->password);
 +$user->password = Hash::make($request->password);`, diff('LoginController.php')`
@@ -31,6 +45,14 @@ const ways = {
 -if (user.Password != Md5(password)) return Wrong();
 +if (hasher.VerifyHashedPassword(user, user.Password, password) == Failed) return Wrong();`]},
   salt: {
+    next: [diff('app/register/route.js')`
+-const hash = createHash('md5').update(password).digest('hex');
++const salt = randomBytes(8).toString('hex');
++const hash = createHash('sha256').update(salt + password).digest('hex');`],
+    fastapi: [diff('routers/register.py')`
+-user.password = hashlib.md5(password.encode()).hexdigest()
++user.salt = secrets.token_hex(8)
++user.password = hashlib.sha256((user.salt + password).encode()).hexdigest()`],
     laravel: [diff('RegisterController.php')`
 -$user->password = md5($request->password);
 +$user->salt = Str::random(16);
@@ -45,6 +67,12 @@ const ways = {
 +user.Salt = Guid.NewGuid().ToString("N");
 +user.Password = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(user.Salt + password)));`]},
   twice: {
+    next: [diff('app/register/route.js')`
+-md5(password)
++md5(md5(password))`],
+    fastapi: [diff('routers/register.py')`
+-md5(password)
++md5(md5(password))`],
     laravel: [diff('RegisterController.php')`
 -md5($request->password)
 +md5(md5($request->password))`], express: [diff('routes/register.js')`
@@ -54,9 +82,12 @@ const ways = {
 +md5(md5(password))`], aspnet: [diff('Program.cs')`
 -Md5(password)
 +Md5(Md5(password))`]}};
-const kind = {laravel: ['bcrypt', '$2y$12$0GdIgm3p…', '$2y$12$bfkVwcP3…', 194, '22 วัน'], express: ['Argon2id', '$argon2id$…yiB/9HKy…', '$argon2id$…GGahm81R…', 35, '4 วัน'],
+const kind = {next: ['Argon2id', '$argon2id$…oCQFjw$…', '$argon2id$…B8Dgg$…', 131, '15 วัน'], fastapi: ['Argon2id', '$argon2id$…Lx6NQ$…', '$argon2id$…sV65Q$…', 132, '15 วัน'],
+  laravel: ['bcrypt', '$2y$12$0GdIgm3p…', '$2y$12$bfkVwcP3…', 194, '22 วัน'], express: ['Argon2id', '$argon2id$…yiB/9HKy…', '$argon2id$…GGahm81R…', 131, '15 วัน'],
   spring: ['bcrypt', '{bcrypt}$2a$10$wnx8…', '{bcrypt}$2a$10$V.iM…', 61, '7 วัน'], aspnet: ['PBKDF2', 'AQAAAAIAAYag…LgkCWnB…', 'AQAAAAIAAYag…OIhX/mV…', 54, '6 วัน']};
 const trap = {
+  next: ['ใช้ใน <code>proxy.js</code> หรือ Edge ไม่ได้', '<code>argon2</code> ต้องใช้ Node.js runtime ให้เรียกใน <code>route.js</code> หรือ Server Action'],
+  fastapi: ['<code>passlib</code> เลิกอัปเดตแล้ว', 'บทความเก่ามักแนะนำตัวนี้ เอกสาร FastAPI ตอนนี้ใช้ <code>pwdlib</code> แทน'],
   laravel: ['login แล้วขึ้น error', '<code>Hash::check()</code> ไม่ยอมรับค่า MD5 เดิม ระหว่างย้ายให้เช็กก่อนว่าเป็นแบบเก่าหรือไม่'],
   express: ['CPU และหน่วยความจำสูงขึ้นตอน login', 'เป็นเรื่องปกติของวิธีนี้ ให้จำกัดจำนวนครั้งที่ login คู่กันไปด้วย'],
   spring: ['ค่าเก่าไม่มีคำว่า <code>{bcrypt}</code> นำหน้า', 'ตัวเช็กจะ error ให้เติม <code>{MD5}</code> หน้าค่าเดิมก่อน แล้วค่อยเปลี่ยนเป็นแบบใหม่ตอน login'],
