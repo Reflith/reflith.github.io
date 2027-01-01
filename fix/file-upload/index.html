@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>อัปโหลดไฟล์ที่รันได้: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="อัปโหลดไฟล์ที่รันได้ คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=11"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=11">
+<link rel="stylesheet" href="/assets/css/home.css?v=11">
+<link rel="stylesheet" href="/assets/css/lab.css?v=11">
+<link rel="stylesheet" href="/assets/css/style.css?v=11">
+<script defer src="/assets/js/shop.js?v=11"></script>
+<script defer src="/assets/js/lab.js?v=11"></script>
+<script defer src="/assets/js/app.js?v=11"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>อัปโหลดไฟล์ที่รันได้</h1>
+      <p>ช่องแนบรูปรับไฟล์อะไรก็ได้ และเก็บไว้ในที่ที่ web server รันโค้ดให้ คนโจมตีจึงส่งไฟล์โค้ดเข้ามาแล้วสั่งงานเครื่องได้</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กในเครื่องทดสอบของคุณ</h2>
+      <div class="command"><code>echo '&lt;?php echo 6*7;' &gt; t.php &amp;&amp; curl -s -F photo=@t.php https://your-test-site.example/upload.php</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">/uploads/<mark>t.php</mark>
+$ curl -s https://your-test-site.example/uploads/t.php
+<mark>42</mark></pre>
+      <p>ลองเฉพาะเครื่องทดสอบของคุณเอง ถ้าเปิดไฟล์แล้วได้ 42 แทนตัวโค้ด แปลว่า server รันไฟล์ที่อัปโหลดเข้ามา</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>โค้ดเชื่อชื่อไฟล์หรือชนิดไฟล์ที่ผู้ใช้ส่งมา และโฟลเดอร์อัปโหลดอยู่ในเว็บที่รันโค้ดได้</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>สั่งงานเครื่อง server ได้เหมือนนั่งอยู่หน้าเครื่อง</li><li>อ่านรหัสฐานข้อมูลจากไฟล์ตั้งค่า แล้วไปต่อที่ระบบอื่น</li></ul><p class="soft">เป็นหนึ่งในทางที่นำไปสู่การยึดเครื่องได้เร็วที่สุด ควรแก้ก่อนเรื่องอื่น</p></section>
+    <section><h2>แก้ยังไง</h2><p>ตรวจเนื้อไฟล์บน server ตั้งชื่อใหม่เอง และห้ามรันโค้ดในโฟลเดอร์อัปโหลด ถ้าเคยโดนแล้วให้เปลี่ยนรหัสทุกตัวในเครื่อง</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/434.html">CWE-434 Unrestricted Upload of File with Dangerous Type</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A06_2025-Insecure_Design/">A06 Insecure Design</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/10-Business_Logic_Testing/09-Test_Upload_of_Malicious_Files">WSTG-BUSL-09 Upload of Malicious Files</a></dd></div>
+    <div><dt>วิธีแก้ที่แนะนำ</dt><dd><a href="https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html">File Upload Cheat Sheet</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="file-upload"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>ตั้งตัวเองเป็นแอดมินได้: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="ตั้งตัวเองเป็นแอดมินได้ คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=11"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=11">
+<link rel="stylesheet" href="/assets/css/home.css?v=11">
+<link rel="stylesheet" href="/assets/css/lab.css?v=11">
+<link rel="stylesheet" href="/assets/css/style.css?v=11">
+<script defer src="/assets/js/shop.js?v=11"></script>
+<script defer src="/assets/js/lab.js?v=11"></script>
+<script defer src="/assets/js/app.js?v=11"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>ตั้งตัวเองเป็นแอดมินได้</h1>
+      <p>ตอนสร้างผู้ใช้ server รับค่าสิทธิ์ที่ส่งมาโดยไม่ดูว่าคนส่งมีสิทธิ์ให้หรือเปล่า พนักงานธรรมดาจึงสร้างบัญชีแอดมินได้</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กในเครื่องทดสอบของคุณ</h2>
+      <div class="command"><code>curl -s https://your-test-site.example/api/users -H "Authorization: Bearer STAFF_TOKEN" --json '{"name":"t","email":"t@example.com","role":"admin"}'</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">{"name":"t","role":<mark>"admin"</mark>}</pre>
+      <p>ใช้บัญชีที่ไม่ใช่แอดมินในเครื่องทดสอบ ถ้าได้บัญชีที่เป็น admin กลับมา แปลว่ามีช่องโหว่</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>โค้ดเอาทุกช่องในคำขอไปบันทึก และเช็กสิทธิ์แค่ในหน้าเว็บ เช่น ซ่อนตัวเลือกไว้</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>สร้างบัญชีแอดมินไว้ใช้เอง แล้วกลับเข้ามาเมื่อไหร่ก็ได้</li><li>ทำทุกอย่างที่แอดมินทำได้โดยดูเหมือนการใช้งานปกติ</li></ul><p class="soft">ต้องมีบัญชีในระบบก่อน แต่บัญชีระดับไหนก็พอ</p></section>
+    <section><h2>แก้ยังไง</h2><p>รับเฉพาะช่องที่กำหนด และเช็กบน server ว่าคนสร้างมีสิทธิ์ให้สิทธิ์นั้น แล้วทบทวนรายชื่อแอดมินที่มีอยู่</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/915.html">CWE-915 Improperly Controlled Modification of Object Attributes</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/">A01 Broken Access Control</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/05-Authorization_Testing/03-Testing_for_Privilege_Escalation">WSTG-ATHZ-03 Privilege Escalation</a></dd></div>
+    <div><dt>วิธีแก้ที่แนะนำ</dt><dd><a href="https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html">Mass Assignment Cheat Sheet</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="role-escalation"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

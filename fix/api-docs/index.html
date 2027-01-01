@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>เปิดเอกสาร API ให้คนนอกอ่าน: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="เปิดเอกสาร API ให้คนนอกอ่าน คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=11"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=11">
+<link rel="stylesheet" href="/assets/css/home.css?v=11">
+<link rel="stylesheet" href="/assets/css/lab.css?v=11">
+<link rel="stylesheet" href="/assets/css/style.css?v=11">
+<script defer src="/assets/js/shop.js?v=11"></script>
+<script defer src="/assets/js/lab.js?v=11"></script>
+<script defer src="/assets/js/app.js?v=11"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>เปิดเอกสาร API ให้คนนอกอ่าน</h1>
+      <p>หน้า Swagger บนเครื่องจริงเปิดให้ใครก็ได้เข้า คนนอกจึงได้รายชื่อ API ทั้งหมด รวมถึงตัวที่ใช้ภายใน</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>curl -sI https://your-domain.example/v3/api-docs</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่"><mark>HTTP/1.1 200 OK</mark>
+Content-Type: application/json</pre>
+      <p>ลองเปลี่ยนเป็น /swagger/v1/swagger.json, /api-docs และ /api/documentation ด้วย ถ้าได้ 200 แปลว่าเปิดอยู่</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>เครื่องมือทำเอกสารเปิดหน้านี้ให้เองตั้งแต่ติดตั้ง และถูกเอาขึ้นเครื่องจริงไปพร้อมกับแอป</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>ได้แผนที่ของ API ครบโดยไม่ต้องเดา แล้วไล่หาตัวที่ลืมเช็กสิทธิ์</li><li>เห็น API ของแอดมินและช่องข้อมูลที่ไม่มีในหน้าเว็บ</li></ul><p class="soft">ถ้า API ทุกตัวเช็กสิทธิ์ครบ การเห็นเอกสารจะไม่ทำให้เข้าถึงข้อมูลได้</p></section>
+    <section><h2>แก้ยังไง</h2><p>ปิดบนเครื่องจริง หรือให้เข้าได้เฉพาะแอดมิน โดยปิดทั้งหน้าเว็บและไฟล์ JSON แล้วไล่เช็กสิทธิ์ของ API ไปพร้อมกัน</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/497.html">CWE-497 Exposure of Sensitive System Information</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/">A02 Security Misconfiguration</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/02-Configuration_and_Deployment_Management_Testing/05-Enumerate_Infrastructure_and_Application_Admin_Interfaces">WSTG-CONF-05 Infrastructure and Application Admin Interfaces</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="api-docs"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

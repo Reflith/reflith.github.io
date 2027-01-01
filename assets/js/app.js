@@ -18,7 +18,7 @@ function page(path) {
 function topic(name) {
   if (!topics.has(name)) topics.set(name, new Promise((ok, bad) => {
     const s = document.createElement('script');
-    s.src = `/assets/js/topics/${name}.js?v=10`;
+    s.src = `/assets/js/topics/${name}.js?v=11`;
     s.onload = () => ok(window.TOPICS[name]);
     s.onerror = () => { topics.delete(name); bad(new Error(name)); };
     document.head.append(s);
@@ -32,27 +32,29 @@ async function load(path) {
 }
 // ?fix=<วิธีแก้> เปิดหน้าแก้ไขที่ผลลัพธ์ของวิธีนั้นเลย
 const fixOf = url => new URLSearchParams(url.search).get('fix');
-let system = null; // ระบบที่เลือกล่าสุด ใช้ต่อเมื่อไปหัวข้ออื่น จำแค่จนกว่าจะ F5
+// ระบบที่เลือกล่าสุดของแต่ละกลุ่ม ใช้ต่อเมื่อไปหัวข้ออื่นในกลุ่มเดียวกัน จำแค่จนกว่าจะ F5
+const chosen = new Map();
+let group;
 function setQuery(change) {
   const q = new URLSearchParams(location.search);
   for (const [k, v] of Object.entries(change)) v == null ? q.delete(k) : q.set(k, v);
-  if ('on' in change) system = change.on;
+  if ('on' in change) chosen.set(group, change.on);
   const s = q.size ? '?' + q : '';
   if (s !== location.search) history.replaceState(history.state, '', location.pathname + s + location.hash);
   here = spot(location);
 }
 function mount(data) {
   const lab = document.querySelector('[data-topic]');
-  if (lab) window.mountLab(lab, data, {fix: fixOf(location), on: new URLSearchParams(location.search).get('on') || system, setQuery});
+  if (!lab) return;
+  group = data.systems;
+  window.mountLab(lab, data, {fix: fixOf(location), on: new URLSearchParams(location.search).get('on') || chosen.get(group), setQuery});
 }
 
 const link = (a, b = new URL(a.href)) => b.origin === location.origin && !a.target && !a.hasAttribute('download') ? b : null;
-// เตรียมหน้าที่ลิงก์ไว้ล่วงหน้า กดแล้วจึงเปลี่ยนทันที
-function warm() {
-  for (const a of document.querySelectorAll('a[href]')) {
-    const u = link(a); if (u && u.pathname !== location.pathname) load(u.pathname).catch(() => {});
-  }
-}
+// เตรียมหน้าถัดไปไว้ล่วงหน้า กดแล้วจึงเปลี่ยนทันที: สองลิงก์แรกเตรียมเลย ที่เหลือเตรียมตอนชี้หรือแตะ
+const ready = a => { const u = a && link(a); if (u && u.pathname !== location.pathname) load(u.pathname).catch(() => {}); };
+const warm = () => new Set([...document.querySelectorAll('a[href]')].filter(a => link(a)?.pathname !== location.pathname).slice(0, 2)).forEach(ready);
+for (const t of ['pointerover', 'pointerdown', 'focusin']) document.addEventListener(t, e => ready(e.target.closest?.('a[href]')), {passive: true});
 
 function settle(hash, y, smooth) {
   // ลิงก์ผลลัพธ์ข้ามคำอธิบายไปที่ตัวทดลองเลย จอแคบผลอยู่ใต้ตัวเลือกจึงเลื่อนลงไปถึงผล

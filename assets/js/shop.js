@@ -74,5 +74,31 @@ const sendHeaders = (P, list) => P.server === 'nginx' ? list.map(([k, v]) => `ad
   : ['<httpProtocol>', '  <customHeaders>', ...list.map(([k, v]) => `    <add name="${k}" value="${v}" />`), '  </customHeaders>', '</httpProtocol>'];
 const serverHeader = (P, hidden) => hidden ? (P.quiet ? [['Server', P.quiet]] : []) : [['Server', P.banner]];
 
-window.SHOP = {host, home, browserError, ngError, apError, iisError, systems, site, hush, sendHeaders, serverHeader};
+// หน้าอื่นของร้าน inner = เนื้อใน, who = มุมขวาบน
+const page = (inner, who = '', css = '') => `<!doctype html><html lang="th"><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;font:17px/1.5 sans-serif;color:#2b2622;background:#fbf3e4}
+header{display:flex;justify-content:space-between;padding:10px 24px;background:#8a3b12;color:#fff;font-weight:bold}main{padding:16px 24px}h1{font-size:24px;margin:0 0 10px}p{margin:0 0 10px}
+table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:7px 12px;border:1px solid #e5d7bd;text-align:left}label{display:block;margin:0 0 10px}label i{display:block;height:36px;max-width:340px;border:1px solid #b9a98b;border-radius:5px;background:#fff;padding:5px 10px;font-style:normal}
+.b{display:inline-block;padding:8px 20px;border-radius:6px;background:#8a3b12;color:#fff}mark{background:#c5371b;color:#fff;padding:0 4px;border-radius:3px}.card{padding:12px 16px;margin:0 0 10px;background:#fff;border:1px solid #e5d7bd;border-radius:8px}small{color:#6b5f50}${css}</style>
+<header>ร้านแก้วดินเผา<span>${who}</span></header><main>${inner}</main></html>`;
+const notFound = page('<h1>ไม่พบหน้านี้</h1><p>ลิงก์อาจเก่าหรือพิมพ์ผิด ลองกลับไปเริ่มที่หน้าแรก</p><span class="b">หน้าแรก</span>');
+const oops = page('<h1>ระบบขัดข้องชั่วคราว</h1><p>ลองใหม่อีกครั้งในอีกสักครู่ ถ้ายังไม่ได้ แจ้งร้านพร้อมรหัส 7F3A</p><span class="b">ลองใหม่</span>');
+
+// เขียนไฟล์ที่แก้แบบเห็นเป็นบล็อก บรรทัดที่ขึ้นต้นด้วย + คือเพิ่ม - คือลบ
+const diff = name => (s, ...v) => ({name, lines: String.raw(s, ...v).replace(/\\([`$])/g, '$1').replace(/^\n|\n\s*$/g, '').split('\n')});
+
+// ระบบของหัวข้อที่แก้ในโค้ด id อยู่ใน ?on= เหมือนกัน
+const restart = ['sudo systemctl restart shop'];
+const tried = 'โค้ดเป็นตัวอย่างที่ลองรันแล้วกับ ';
+const code = [
+  {id: 'laravel', name: 'Laravel', osName: 'PHP', prompt: '$ ', run: [['php artisan optimize', 'Caching framework bootstrap, configuration, and metadata.']],
+    apply: ['เอาขึ้นเครื่องจริง แล้วสร้าง cache ใหม่', 'php artisan optimize'], tested: tried + 'Laravel 13 บน PHP 8.3'},
+  {id: 'express', name: 'Express', osName: 'Node.js', prompt: '$ ', run: [['npm ci --omit=dev'], restart],
+    apply: ['เอาขึ้นเครื่องจริง แล้ว restart', 'npm ci --omit=dev && ' + restart[0]], tested: tried + 'Express 5'},
+  {id: 'spring', name: 'Spring', osName: 'Java', prompt: '$ ', run: [['./mvnw -q package'], restart],
+    apply: ['build ใหม่ แล้ว restart', './mvnw package && ' + restart[0]], tested: tried + 'Spring Boot 4 บน Java 21'},
+  {id: 'aspnet', name: 'ASP.NET', osName: 'C#', prompt: '$ ', run: [['dotnet publish -c Release -o /srv/shop'], restart],
+    apply: ['build ใหม่ แล้ว restart', 'dotnet publish -c Release -o /srv/shop && ' + restart[0]], tested: tried + 'ASP.NET Core 8'}];
+const madeUp = 'ร้านค้า โดเมน และลูกค้าในหน้านี้เป็นเรื่องสมมติ ';
+
+window.SHOP = {host, home, page, notFound, oops, browserError, ngError, apError, iisError, systems, code, site, diff, hush, sendHeaders, serverHeader, madeUp};
 })();

@@ -7,14 +7,14 @@
 <title>Reflith ลองแก้ช่องโหว่ในหน้าจำลอง</title>
 <meta name="description" content="เลือกวิธีแก้ช่องโหว่ที่เจอบ่อย กด Deploy แล้วดูว่าหน้าเว็บเปลี่ยนไปอย่างไร ทุกอย่างเป็นภาพจำลองในเบราว์เซอร์">
 <link rel="icon" href="/assets/img/icon.svg">
-<script src="/assets/js/reflith.js?v=10"></script>
-<link rel="stylesheet" href="/assets/css/reflith.css?v=10">
-<link rel="stylesheet" href="/assets/css/home.css?v=10">
-<link rel="stylesheet" href="/assets/css/lab.css?v=10">
-<link rel="stylesheet" href="/assets/css/style.css?v=10">
-<script defer src="/assets/js/shop.js?v=10"></script>
-<script defer src="/assets/js/lab.js?v=10"></script>
-<script defer src="/assets/js/app.js?v=10"></script>
+<script src="/assets/js/reflith.js?v=11"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=11">
+<link rel="stylesheet" href="/assets/css/home.css?v=11">
+<link rel="stylesheet" href="/assets/css/lab.css?v=11">
+<link rel="stylesheet" href="/assets/css/style.css?v=11">
+<script defer src="/assets/js/shop.js?v=11"></script>
+<script defer src="/assets/js/lab.js?v=11"></script>
+<script defer src="/assets/js/app.js?v=11"></script>
 </head>
 <body>
 <reflith-top></reflith-top>
@@ -31,15 +31,41 @@
     <a class="btn" href="/fix/default-error-page/#lab">ลองแก้หน้านี้</a>
   </div></section>
 </div>
-<section class="section" id="topics" style="padding-bottom:0"><div class="wrap"><h2>หัวข้อ</h2><p class="soft" style="margin-bottom:24px">ทุกหัวข้อเลือกดูได้ทั้ง nginx และ Apache บน Ubuntu หรือ Red Hat และ IIS บน Windows</p></div>
-<ul class="layers">
-  <li class="on"><div class="wrap"><h3>หน้า error ตั้งต้นของ web server</h3><p>เปิดลิงก์เสียแล้วเจอหน้าที่บอกว่าใช้ nginx, Apache หรือ IIS</p><a class="btn" href="/fix/default-error-page/">อ่านและลองแก้</a></div></li>
-  <li class="on"><div class="wrap"><h3>เว็บบอกเลขเวอร์ชันให้คนนอกรู้</h3><p>header บอกเลขรุ่นของ web server, PHP หรือ ASP.NET ทุกครั้งที่ตอบ</p><a class="btn" href="/fix/version-disclosure/">อ่านและลองแก้</a></div></li>
-  <li class="on"><div class="wrap"><h3>ไม่มี HSTS</h3><p>เบราว์เซอร์ยังยอมเปิดเว็บผ่าน HTTP ที่ถูกดักอ่านได้</p><a class="btn" href="/fix/hsts/">อ่านและลองแก้</a></div></li>
-  <li class="on"><div class="wrap"><h3>ไม่มี security headers</h3><p>เว็บอื่นเอาหน้าเราไปซ้อนได้ และ script ที่ถูกฝังมาทำงานได้</p><a class="btn" href="/fix/security-headers/">อ่านและลองแก้</a></div></li>
-  <li class="on"><div class="wrap"><h3>ยังเปิด TLS 1.0 และ 1.1</h3><p>รับการเชื่อมต่อด้วยโปรโตคอลที่เลิกใช้แล้ว</p><a class="btn" href="/fix/tls-old/">อ่านและลองแก้</a></div></li>
-  <li class="on"><div class="wrap"><h3>เข้าเว็บผ่าน IP ได้</h3><p>คนที่ไล่สแกน IP เจอเว็บเรา และรู้ชื่อโดเมนจากใบรับรอง</p><a class="btn" href="/fix/ip-access/">อ่านและลองแก้</a></div></li>
-</ul></section>
+<section class="topics" id="topics"><div class="wrap head"><h2>หัวข้อ</h2><p class="soft">อ่านคำอธิบาย แล้วลองเลือกวิธีแก้ดูผลได้ทุกเรื่อง พร้อมตัวอย่างตามระบบที่คุณใช้</p></div>
+<section class="group"><div class="wrap"><div class="lead"><h3>Web server และการเชื่อมต่อ</h3><p class="soft">nginx, Apache, IIS และ SSH</p></div>
+<ul>
+  <li><a href="/fix/default-error-page/"><b>หน้า error ตั้งต้นของ web server</b><span>เปิดลิงก์เสียแล้วรู้ว่าใช้โปรแกรมอะไร</span></a></li>
+  <li><a href="/fix/version-disclosure/"><b>เว็บบอกเลขเวอร์ชันให้คนนอกรู้</b><span>header บอกเลขรุ่นทุกครั้งที่ตอบ</span></a></li>
+  <li><a href="/fix/hsts/"><b>ไม่มี HSTS</b><span>เบราว์เซอร์ยังยอมเปิดเว็บผ่าน HTTP</span></a></li>
+  <li><a href="/fix/security-headers/"><b>ไม่มี security headers</b><span>เว็บอื่นเอาหน้าเราไปซ้อนได้</span></a></li>
+  <li><a href="/fix/tls-old/"><b>ยังเปิด TLS 1.0 และ 1.1</b><span>รับโปรโตคอลที่เลิกใช้แล้ว</span></a></li>
+  <li><a href="/fix/ssh-old/"><b>SSH ยังรับวิธีเข้ารหัสแบบเก่า</b><span>ยังต่อด้วย SHA-1 ได้</span></a></li>
+  <li><a href="/fix/ip-access/"><b>เข้าเว็บผ่าน IP ได้</b><span>สแกน IP แล้วรู้ชื่อโดเมนของเรา</span></a></li>
+</ul></div></section>
+<section class="group"><div class="wrap"><div class="lead"><h3>ของที่ลืมปิด</h3><p class="soft">ค่าตั้งและของเก่าที่ติดขึ้นเครื่องจริง</p></div>
+<ul>
+  <li><a href="/fix/phpinfo/"><b>ลืมไฟล์ phpinfo() ไว้</b><span>ใครเปิดก็เห็นค่าตั้งทั้งเครื่อง</span></a></li>
+  <li><a href="/fix/debug-mode/"><b>เปิด debug mode บนเครื่องจริง</b><span>error แล้วบอกชื่อไฟล์และฐานข้อมูล</span></a></li>
+  <li><a href="/fix/api-docs/"><b>เปิดเอกสาร API ให้คนนอกอ่าน</b><span>เห็น API ทุกตัว รวมถึงของแอดมิน</span></a></li>
+  <li><a href="/fix/cors/"><b>CORS อนุญาตทุกเว็บ</b><span>เว็บอื่นอาจอ่านข้อมูลลูกค้าได้</span></a></li>
+  <li><a href="/fix/maps-key/"><b>Google Maps key ใช้ที่ไหนก็ได้</b><span>คนอื่นใช้ แต่เราเป็นคนจ่าย</span></a></li>
+  <li><a href="/fix/old-signup/"><b>หน้าสมัครเก่ายังใช้ได้</b><span>ข้ามขั้นตอนยืนยันตัวตนได้</span></a></li>
+  <li><a href="/fix/js-library/"><b>JavaScript library เก่าที่มีช่องโหว่</b><span>ใช้รุ่นที่มีประกาศช่องโหว่แล้ว</span></a></li>
+</ul></div></section>
+<section class="group"><div class="wrap"><div class="lead"><h3>โค้ดของแอป</h3><p class="soft">ต้องแก้ในโค้ด ตัวอย่างเป็นแนวทาง</p></div>
+<ul>
+  <li><a href="/fix/sql-injection/"><b>SQL injection</b><span>พิมพ์คำสั่งเข้าไปในฐานข้อมูลได้</span></a></li>
+  <li><a href="/fix/file-upload/"><b>อัปโหลดไฟล์ที่รันได้</b><span>ส่งไฟล์เข้ามาแล้วสั่งงานเครื่องได้</span></a></li>
+  <li><a href="/fix/role-escalation/"><b>ตั้งตัวเองเป็นแอดมินได้</b><span>server เชื่อสิทธิ์ที่ส่งมาในคำขอ</span></a></li>
+  <li><a href="/fix/idor/"><b>เปลี่ยนเลขใน URL แล้วเห็นข้อมูลคนอื่น</b><span>ไม่ได้เช็กว่าเป็นของใคร (IDOR)</span></a></li>
+  <li><a href="/fix/open-api/"><b>API ให้ข้อมูลโดยไม่ต้อง login</b><span>เช็กแค่ที่หน้าเว็บ ไม่ได้เช็กที่ API</span></a></li>
+</ul></div></section>
+<section class="group"><div class="wrap"><div class="lead"><h3>แชตและแชตบอต AI</h3><p class="soft">ข้อความจากลูกค้าและคำตอบของบอต</p></div>
+<ul>
+  <li><a href="/fix/chat-xss/"><b>ฝังโค้ดผ่านข้อความแชต (XSS)</b><span>โค้ดทำงานในจอของคนที่เปิดอ่าน</span></a></li>
+  <li><a href="/fix/prompt-leak/"><b>แชตบอตบอกคำสั่งลับ</b><span>ถามให้ถูกวิธีก็ได้รหัสที่ซ่อนไว้</span></a></li>
+</ul></div></section>
+</section>
 </main>
 <footer class="stage credit" data-state="rock"><reflith-strata></reflith-strata><div class="wrap"><b>จัดทำโดยทีม CSIRT ของ Ecop</b><p>ร้านค้า โดเมน และผลลัพธ์ทั้งหมดในเว็บนี้เป็นเรื่องสมมติ เว็บนี้ไม่ได้ตรวจระบบจริง และไม่เก็บสิ่งที่คุณกด นอกจากโหมดสีที่จำไว้ในเบราว์เซอร์ของคุณเอง</p></div></footer>
 </body>
