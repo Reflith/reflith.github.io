@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>ชุดออกแบบ Reflith</title>
+<meta name="description" content="สี ฟอนต์ และชิ้นส่วนที่ทุกหน้าใช้ร่วมกัน">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=5"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=5">
+<link rel="stylesheet" href="/assets/css/style.css?v=5">
+</head>
+<body>
+<reflith-top></reflith-top>
+<main>
+<div class="wrap section"><h1>ชุดออกแบบ Reflith</h1>
+<p class="lead">ใส่ 2 บรรทัดนี้ใน <code>&lt;head&gt;</code> ของหน้าไหนก็ได้ แล้วใช้ชิ้นส่วนด้านล่างได้ทันที ทั้งโหมดมืดและโหมดสว่าง</p>
+<pre class="output">&lt;script src=&quot;https://reflith.github.io/assets/js/reflith.js&quot;&gt;&lt;/script&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://reflith.github.io/assets/css/reflith.css&quot;&gt;</pre></div>
+<div class="section alt"><div class="wrap"><h2>สี</h2><div class="sws"><div class="sw"><i style="background:var(--bg)"></i><b>พื้นหน้า</b><code>--bg</code><span class="soft">หินบะซอลต์</span></div><div class="sw"><i style="background:var(--panel)"></i><b>พื้นแผง</b><code>--panel</code><span class="soft">แผงและแถบสลับ</span></div><div class="sw"><i style="background:var(--raised)"></i><b>พื้นยก</b><code>--raised</code><span class="soft">การ์ดและตัวเลือก</span></div><div class="sw"><i style="background:var(--ink)"></i><b>ตัวหนังสือ</b><code>--ink</code><span class="soft">ข้อความหลัก</span></div><div class="sw"><i style="background:var(--soft)"></i><b>ตัวหนังสือรอง</b><code>--soft</code><span class="soft">คำอธิบาย</span></div><div class="sw"><i style="background:var(--vuln)"></i><b>แดงชาด</b><code>--vuln</code><span class="soft">ยังมีช่องโหว่</span></div><div class="sw"><i style="background:var(--partial)"></i><b>เหลืองหรดาล</b><code>--partial</code><span class="soft">แก้ได้บางส่วน</span></div><div class="sw"><i style="background:var(--fixed)"></i><b>เขียวมาลาไคต์</b><code>--fixed</code><span class="soft">แก้แล้ว</span></div></div>
+<p class="lead">สีสด 3 สีใช้บอกสถานะเท่านั้น ไม่ใช้ตกแต่ง</p></div></div>
+<div class="wrap section"><h2>ชิ้นส่วน</h2>
+<section class="demo"><div><h3>แถบบน</h3><p class="soft">ใส่ <code>plain</code> เมื่อไม่ต้องการชื่อแบรนด์</p><pre class="output">&lt;reflith-top&gt;&lt;/reflith-top&gt;
+&lt;reflith-top plain&gt;&lt;/reflith-top&gt;</pre></div><div class="show"><reflith-top></reflith-top>
+<reflith-top plain></reflith-top></div></section>
+<section class="demo"><div><h3>เวทีชั้นหิน</h3><p class="soft"><code>data-state</code> เป็น vuln, partial, fixed หรือ rock</p><pre class="output">&lt;div class=&quot;stage&quot; data-state=&quot;vuln&quot;&gt;
+  &lt;reflith-strata&gt;&lt;/reflith-strata&gt;
+  &lt;h2&gt;ยังมีช่องโหว่&lt;/h2&gt;
+&lt;/div&gt;</pre></div><div class="show"><div class="stage mini" data-state="vuln"><reflith-strata></reflith-strata><h2>ยังมีช่องโหว่</h2></div><div class="stage mini" data-state="partial"><reflith-strata></reflith-strata><h2>แก้ได้บางส่วน</h2></div><div class="stage mini" data-state="fixed"><reflith-strata></reflith-strata><h2>แก้แล้ว</h2></div><div class="stage mini" data-state="rock"><reflith-strata></reflith-strata><h2>หินเปล่า</h2></div></div></section>
+<section class="demo"><div><h3>ปุ่ม</h3><p class="soft">ใส่ <code>big</code> ให้เต็มความกว้าง</p><pre class="output">&lt;button class=&quot;btn&quot;&gt;ลองแก้&lt;/button&gt;
+&lt;button class=&quot;btn&quot; disabled&gt;Deploy แล้ว&lt;/button&gt;
+&lt;button class=&quot;btn big&quot;&gt;Deploy&lt;/button&gt;</pre></div><div class="show"><button class="btn">ลองแก้</button>
+<button class="btn" disabled>Deploy แล้ว</button>
+<button class="btn big">Deploy</button></div></section>
+<section class="demo"><div><h3>หัวขั้นตอน</h3><p class="soft">ใส่ <code>now</code> ให้ขั้นที่ต้องทำตอนนี้</p><pre class="output">&lt;p class=&quot;step now&quot;&gt;&lt;i&gt;1&lt;/i&gt;เลือกวิธีแก้&lt;/p&gt;
+&lt;p class=&quot;step&quot;&gt;&lt;i&gt;2&lt;/i&gt;กด Deploy&lt;/p&gt;</pre></div><div class="show"><p class="step now"><i>1</i>เลือกวิธีแก้</p>
+<p class="step"><i>2</i>กด Deploy</p></div></section>
+<section class="demo"><div><h3>ตัวเลือก</h3><p class="soft">ป้ายด้านขวาใช้ <code>tag</code> กับ partial หรือ fixed</p><pre class="output">&lt;label class=&quot;option&quot;&gt;
+  &lt;input type=&quot;radio&quot; name=&quot;a&quot; checked&gt;
+  &lt;span&gt;&lt;b&gt;ซ่อนแค่เลขเวอร์ชัน&lt;/b&gt;เพิ่มบรรทัดเดียว&lt;/span&gt;
+  &lt;em class=&quot;tag partial&quot;&gt;แก้ได้บางส่วน&lt;/em&gt;
+&lt;/label&gt;</pre></div><div class="show"><label class="option">
+  <input type="radio" name="a" checked>
+  <span><b>ซ่อนแค่เลขเวอร์ชัน</b>เพิ่มบรรทัดเดียว</span>
+  <em class="tag partial">แก้ได้บางส่วน</em>
+</label></div></section>
+<section class="demo"><div><h3>เบราว์เซอร์จำลอง</h3><p class="soft">ใส่หน้าเว็บใน <code>view</code> และผลตรวจใน <code>verdict</code></p><pre class="output">&lt;div class=&quot;browser&quot;&gt;
+  &lt;div class=&quot;bar&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;
+    &lt;div class=&quot;url&quot;&gt;shop.example.com&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;view&quot;&gt;...&lt;/div&gt;
+  &lt;div class=&quot;verdict&quot;&gt;เป็นหน้าของเราเอง&lt;/div&gt;
+&lt;/div&gt;</pre></div><div class="show"><div class="browser"><div class="bar"><i></i><i></i><i></i><div class="url">shop.example.com</div></div><div class="view"></div><div class="verdict"><svg viewBox="0 0 24 24" role="img" aria-label="ผ่าน"><circle cx="12" cy="12" r="12" fill="var(--fixed)"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>เป็นหน้าของเราเอง</div></div></div></section>
+<section class="demo"><div><h3>console</h3><p class="soft">ใช้ <code>cmd</code> กับคำสั่ง และ <code>ok</code> กับบรรทัดที่เพิ่ม</p><pre class="output">&lt;pre class=&quot;console&quot;&gt;&lt;div class=&quot;ok&quot;&gt;+ server_tokens off;&lt;/div&gt;&lt;div class=&quot;cmd&quot;&gt;$ sudo nginx -t&lt;/div&gt;&lt;/pre&gt;</pre></div><div class="show"><pre class="console"><div class="ok">+ server_tokens off;</div><div class="cmd">$ sudo nginx -t</div></pre></div></section>
+<section class="demo"><div><h3>คำสั่งให้คัดลอก</h3><p class="soft">ปุ่มต้องผูก JavaScript เอง ดูตัวอย่างใน lab.js</p><pre class="output">&lt;div class=&quot;command&quot;&gt;
+  &lt;code&gt;sudo nginx -t&lt;/code&gt;
+  &lt;button&gt;คัดลอก&lt;/button&gt;
+&lt;/div&gt;</pre></div><div class="show"><div class="command">
+  <code>sudo nginx -t</code>
+  <button>คัดลอก</button>
+</div></div></section>
+<section class="demo"><div><h3>ผลลัพธ์พร้อมจุดที่หลุด</h3><p class="soft">ครอบจุดที่หลุดด้วย <code>mark</code></p><pre class="output">&lt;pre class=&quot;output&quot;&gt;Server: &lt;mark&gt;nginx/1.24.0&lt;/mark&gt;&lt;/pre&gt;</pre></div><div class="show"><pre class="output">Server: <mark>nginx/1.24.0</mark></pre></div></section>
+</div>
+<section class="section alt" style="padding-bottom:0"><div class="wrap"><h2>รายการแบบชั้นหิน</h2><p class="soft" style="margin-bottom:18px">ใช้ <code>ul.layers</code> แถวที่เปิดใช้ใส่ <code>on</code> เนื้อหาแต่ละแถวอยู่ใน <code>wrap</code></p></div>
+<ul class="layers">
+  <li class="on"><div class="wrap"><h3>หัวข้อที่เปิดแล้ว</h3><p>คำอธิบายสั้น</p><a class="btn" href="#top">ลองแก้</a></div></li>
+  <li><div class="wrap"><h3>หัวข้อถัดไป</h3><p>คำอธิบายสั้น</p><span>ยังไม่เปิด</span></div></li>
+  <li><div class="wrap"><h3>หัวข้อถัดไป</h3><p>คำอธิบายสั้น</p><span>ยังไม่เปิด</span></div></li>
+</ul></section>
+</main>
+</body>
+</html>

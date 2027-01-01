@@ -1,0 +1,142 @@
+/* Reflith: CSS กลางของทุกหน้า
+   ใช้กับหน้าใหม่: ใส่ 2 บรรทัดนี้ใน <head>
+     <script src="/assets/js/reflith.js"></script>
+     <link rel="stylesheet" href="/assets/css/reflith.css">
+   ตัวอย่างทุกชิ้นส่วนอยู่ที่ /style/
+   ลำดับในไฟล์: 1 ฟอนต์  2 ชุดสี  3 พื้นฐาน  4 โครงหน้า  5 ชิ้นส่วน */
+
+/* ---------- 1 ฟอนต์ ---------- */
+@font-face{font-family:Anuphan;src:url(../fonts/anuphan-thai.woff2) format("woff2");font-weight:100 700;font-display:swap;unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Anuphan;src:url(../fonts/anuphan-latin.woff2) format("woff2");font-weight:100 700;font-display:swap;unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2026}
+@font-face{font-family:Looped;src:url(../fonts/looped-thai-400.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Looped;src:url(../fonts/looped-latin-400.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2026}
+@font-face{font-family:Looped;src:url(../fonts/looped-thai-600.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Looped;src:url(../fonts/looped-latin-600.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2026}
+@font-face{font-family:Mono;src:url(../fonts/mono-400.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF}
+
+/* ---------- 2 ชุดสี ---------- */
+/* ชุดสี "หินกับแร่": พื้นเป็นหินบะซอลต์อมเขียวมะกอก สีสดมีแค่แร่ที่บอกสถานะ
+   ชาด (cinnabar) = ยังมีช่องโหว่, หรดาล (orpiment) = แก้บางส่วน, มาลาไคต์ (malachite) = แก้แล้ว
+   เริ่มที่โหมดมืด โหมดสว่างใช้ data-theme="light" */
+@property --m{syntax:"<color>";inherits:true;initial-value:#e8492a}
+:root{color-scheme:dark;--bg:#10120e;--panel:#171a14;--raised:#22261e;--line:#3b4135;--ink:#edece4;--soft:#aeb2a4;
+--btn:#edece4;--btn-t:#14160f;--btn-h:#fff;--off:#2c3127;--off-t:#949a8a;--code:#090a08;--code2:#1d2019;--chrome:#2b3026;--url:#171a14;
+--vuln:#e8492a;--partial:#dc9c14;--fixed:#17a077;--partial-t:#e9b547;--fixed-t:#4fcfa4;--focus:#fff;
+--rock:#10120e;--a:17%;--b:24%;--c:31%;--d:38%;--e:45%;--f:51%;--g:57%;--shine:#fff 18%;
+--head:Anuphan,"Noto Sans Thai",sans-serif;--body:Looped,"Noto Sans Thai Looped","Noto Sans Thai",sans-serif;--mono:Mono,ui-monospace,Consolas,Looped,monospace}
+:root[data-theme=light]{color-scheme:light;--bg:#f0f1ec;--panel:#e2e5dc;--raised:#fff;--line:#c3c8ba;--ink:#14160f;--soft:#525748;
+--btn:#14160f;--btn-t:#fff;--btn-h:#333829;--off:#c9cdc0;--off-t:#4c5143;--code:#14160f;--code2:#2a2e24;--chrome:#d6dacd;--url:#fff;
+--vuln:#c93a1d;--partial:#946000;--fixed:#0a7a57;--partial-t:#7a5000;--fixed-t:#086a4b;--focus:#14160f;
+--a:100%;--b:95%;--c:90%;--d:85%;--e:79%;--f:73%;--g:67%;--shine:#fff 45%}
+
+/* ---------- 3 พื้นฐาน ---------- */
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,3.6vw,46px)}h2{font-size:clamp(24px,2.6vw,34px)}h3{font-size:20px}
+p{margin:0}a{color:inherit;text-underline-offset:.2em}
+code,pre{font-family:var(--mono)}code{font-size:.92em;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
+[hidden]{display:none!important}
+.soft{color:var(--soft)}
+
+/* ---------- 4 โครงหน้า ---------- */
+.wrap{max-width:1320px;margin-inline:auto;padding-inline:clamp(16px,3vw,40px)}
+.section{padding-block:clamp(40px,5vw,72px)}.section>h2,.section .wrap>h2{margin-bottom:18px}
+.section.alt{background:var(--panel)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(20px,3vw,40px)}
+
+reflith-top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;max-width:1320px;margin-inline:auto;padding-inline:clamp(16px,3vw,40px)}
+reflith-top nav{display:flex;align-items:center;gap:20px;margin-left:auto}
+.logo{display:inline-flex;align-items:center;gap:10px;font:700 22px/1 var(--head);text-decoration:none;padding:10px 0}.logo svg{width:26px;height:26px}
+.theme{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer;font:600 15px/1 var(--head)}
+.theme:hover{background:var(--raised)}.theme svg{width:18px;height:18px}
+.foot{border-top:1px solid var(--line);padding-block:18px;color:var(--soft);font-size:14px}
+
+/* เวที: ชั้นหินย้อมด้วยแร่ของสถานะ data-state = vuln | partial | fixed | rock (หินเปล่า) */
+.stage{position:relative;isolation:isolate;--m:var(--vuln);
+--l1:color-mix(in oklab,var(--m) var(--a),var(--rock));--l2:color-mix(in oklab,var(--m) var(--b),var(--rock));--l3:color-mix(in oklab,var(--m) var(--c),var(--rock));--l4:color-mix(in oklab,var(--m) var(--d),var(--rock));--l5:color-mix(in oklab,var(--m) var(--e),var(--rock));--l6:color-mix(in oklab,var(--m) var(--f),var(--rock));--l7:color-mix(in oklab,var(--m) var(--g),var(--rock));
+--vein:color-mix(in oklab,var(--shine),var(--m));background:var(--l1);color:#f6f5ef;transition:--m .7s}
+.stage.top{background:none}
+.stage[data-state=partial]{--m:var(--partial)}.stage[data-state=fixed]{--m:var(--fixed)}.stage[data-state=rock]{--m:#666c58;--vein:transparent}
+:root[data-theme=light] .stage[data-state=rock]{--m:#4a5040}
+:root[data-theme=light] .stage[data-state=partial]{--m:#e3a51c;--rock:#a86c00;color:#14160f}
+.stage :focus-visible{outline-color:currentColor}
+reflith-strata{display:contents}
+.strata{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+
+/* ---------- 5 ชิ้นส่วน ---------- */
+/* ปุ่ม */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 1.5em;border:0;border-radius:8px;background:var(--btn);color:var(--btn-t);font:600 17px/1 var(--head);text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--btn-h)}.btn.big{width:100%;min-height:56px;font-size:20px}
+.stage .btn{background:#f6f5ef;color:#14160f}.stage .btn:hover{background:#fff}
+.btn:disabled,.stage .btn:disabled{background:var(--off);color:var(--off-t);cursor:default}
+
+/* หัวขั้นตอน ใส่ class now ให้ขั้นที่ต้องทำตอนนี้ */
+.step{display:flex;align-items:center;gap:10px;font:600 20px/1.3 var(--head);margin:0 0 10px;padding:0}
+.step i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid currentColor;font:600 17px/1 var(--head)}
+.step.now i{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stage .step.now i{background:#fff;border-color:#fff;color:#14160f}
+
+/* ตัวเลือก */
+.option{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:9px 14px;margin-top:8px;background:var(--raised);border:2px solid var(--line);border-radius:8px;cursor:pointer}
+.option:hover{border-color:var(--soft)}.option:has(:checked){border-color:var(--ink)}
+.option:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.option input{width:20px;height:20px;margin:0;accent-color:var(--ink);outline:0}
+.option b{display:block;color:var(--ink);font:600 17px/1.45 var(--head)}.option span{font-size:15px;line-height:1.5;color:var(--soft)}
+.tag{font:600 14px/1.3 var(--head);color:var(--soft)}.tag.partial{color:var(--partial-t)}.tag.fixed{color:var(--fixed-t)}
+
+/* เบราว์เซอร์จำลองพร้อมผลตรวจ */
+.browser{background:var(--raised);color:var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 2px 0 rgb(0 0 0/.18),0 18px 40px -18px rgb(0 0 0/.5)}
+.browser .bar{display:flex;align-items:center;gap:7px;padding:7px 10px;background:var(--chrome)}
+.browser .bar i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--soft);opacity:.6}
+.browser .url{flex:1;margin-left:4px;background:var(--url);border-radius:6px;padding:3px 10px;font:13px/1.6 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.browser .view{position:relative;height:clamp(200px,34svh,320px)}
+.browser iframe{display:block;width:100%;height:100%;border:0;background:#fff;color-scheme:light;transition:opacity .25s}
+.browser .view::after{content:"";position:absolute;inset:0 auto auto 0;height:4px;width:0;background:var(--m,var(--vuln))}
+.browser .loading iframe{opacity:0}.browser .loading::after{width:100%;transition:width .6s}
+.verdict{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);font:600 16px/1.45 var(--head);min-height:68px}
+.verdict svg{flex:none;width:24px;height:24px}
+
+/* console และไฟล์ */
+.console{margin:0;height:154px;background:var(--code);color:#c4c8ba;border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto}
+.console .hint{font-family:var(--body);font-size:15px}.console .cmd{color:#fff}.console .ok{color:#7fe0b2}
+.file,.command{background:var(--code);color:#e9ebed;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.file header{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;padding:0 6px;background:var(--code2)}
+.file header button{background:none;border:0;min-height:44px;padding:0 10px;cursor:pointer;color:#b4b9a8;font:14px var(--mono);border-bottom:3px solid transparent;border-radius:0}
+.file header button[aria-pressed=true]{color:#fff;border-color:#fff}
+.file header .copy{margin-left:auto;color:#fff;font:600 14px var(--head)}
+.file pre{margin:0;padding:10px 0;overflow:auto;max-height:380px;font-size:13.5px;line-height:1.65}
+.file pre span{display:block;width:max-content;min-width:100%;padding:0 16px 0 30px;position:relative}
+.file pre .add{background:#0d4a35;color:#d6ffe9}.file pre .add::before{content:"+";position:absolute;left:12px}
+.command{display:flex;align-items:stretch;margin-top:8px}
+.command code{flex:1;padding:11px 14px;font-size:13.5px}
+.command button{flex:none;border:0;background:var(--code2);color:#fff;padding:0 14px;min-height:44px;font:600 14px var(--head);cursor:pointer}
+.file :focus-visible,.command :focus-visible{outline-color:#fff;outline-offset:-3px}
+.output{margin:0;padding:12px 16px;background:var(--raised);border:1px solid var(--line);border-radius:8px;font-size:13.5px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.output mark{background:#c5371b;color:#fff;border-radius:3px;padding:0 3px}
+
+/* รายการแบบชั้นหิน: แต่ละแถวคือหนึ่งชั้น ยิ่งลึกยิ่งกลืนกับพื้น */
+.layers{list-style:none;margin:0;padding:0}
+.layers li{background:color-mix(in oklab,var(--raised) var(--k,100%),var(--bg));border-top:1px solid var(--line)}
+.layers li:nth-child(2){--k:70%}.layers li:nth-child(3){--k:42%}.layers li:nth-child(n+4){--k:16%}
+.layers li.on{border-top:3px solid var(--vuln)}
+.layers .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 110px;gap:4px 28px;align-items:center;padding-block:20px}
+.layers .wrap>:last-child{justify-self:end}.layers li:not(.on){color:var(--soft)}
+
+/* ลำดับงานและข้อควรระวัง */
+.todo{margin:0;padding-left:1.3em}.todo li{padding:0 0 16px 6px}.todo li::marker{font-family:var(--head);font-weight:600}
+.notes{margin:0;padding:0;list-style:none}.notes b{display:block;font-family:var(--head)}
+
+/* วงปากการอบจุดที่หลุด */
+.leak{position:relative;display:inline-block;padding:12px 22px;color:inherit;text-decoration:none}
+.leak svg{position:absolute;inset:-6px -22px;width:calc(100% + 44px);height:calc(100% + 12px);overflow:visible;pointer-events:none}
+.leak path{fill:none;stroke:var(--vuln);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s 1.4s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+@media(max-width:860px){.layers .wrap{grid-template-columns:minmax(0,1fr)}.layers .wrap>:last-child{justify-self:start}.layers .btn{margin-top:8px}.browser .view{height:210px}}
+@media(max-width:520px){.verdict{min-height:0}}
+@media(max-width:400px){reflith-top nav{gap:12px}.theme{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;scroll-behavior:auto!important}.leak path{animation:none;stroke-dashoffset:0}}

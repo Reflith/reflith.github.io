@@ -6,34 +6,34 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Reflith ลองแก้ช่องโหว่ในหน้าจำลอง</title>
 <meta name="description" content="เลือกวิธีแก้ช่องโหว่ที่เจอบ่อย กด Deploy แล้วดูว่าหน้าเว็บเปลี่ยนไปอย่างไร ทุกอย่างเป็นภาพจำลองในเบราว์เซอร์">
-<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 9 16 2l13 7-1 4-12 1L4 12z' fill='%23edece4'/%3E%3Cpath d='M4 15l12 2 12-3-1 6-11 2-11-3z' fill='%23e8492a'/%3E%3Cpath d='M5 22l11 3 10-3-3 5-7 3-8-3z' fill='%238b917c'/%3E%3C/svg%3E">
-<script src="/assets/theme.js?v=4"></script>
-<link rel="stylesheet" href="/assets/site.css?v=4">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=5"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=5">
+<link rel="stylesheet" href="/assets/css/home.css?v=5">
 </head>
 <body>
-<header class="wrap top"><a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9 16 2l13 7-1 4-12 1L4 12z" fill="var(--ink)"/><path d="M4 15l12 2 12-3-1 6-11 2-11-3z" fill="var(--vuln)"/><path d="M5 22l11 3 10-3-3 5-7 3-8-3z" fill="var(--soft)"/></svg>Reflith</a><div class="nav"><a href="#topics">หัวข้อทั้งหมด</a><button type="button" id="theme" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span>โหมดสว่าง</span></button></div></header>
+<reflith-top></reflith-top>
 <main>
-<section class="stage hook" data-state="vuln">
-<div class="broken" role="group" aria-label="หน้า error ตั้งต้นของ nginx (ภาพจำลอง)">
-  <div class="big">404 Not Found</div>
-  <hr>
-  <div><a class="leak" href="/fix/default-error-page/" style="text-decoration:none">nginx/1.24.0 (Ubuntu)<svg viewBox="0 0 210 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M14 38C4 16 60 3 112 5s90 12 84 30-58 23-104 21S16 50 20 30"/></svg></a></div>
+<div class="hook">
+  <div class="broken" role="group" aria-label="หน้า error ตั้งต้นของ nginx (ภาพจำลอง)">
+    <div class="big">404 Not Found</div>
+    <hr>
+    <div><a class="leak" href="/fix/default-error-page/">nginx/1.24.0 (Ubuntu)<svg viewBox="0 0 210 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M14 38C4 16 60 3 112 5s90 12 84 30-58 23-104 21S16 50 20 30"/></svg></a></div>
+  </div>
+  <section class="stage top" data-state="vuln"><reflith-strata top></reflith-strata><div class="wrap tell">
+    <div><h1>เว็บไม่ได้พัง แต่หน้านี้เพิ่งบอกคนโจมตีว่าเราใช้อะไร</h1>
+    <p>เว็บคุณอาจมีหน้าแบบนี้อยู่ ลองเลือกวิธีแก้แล้วดูผลได้เลย ทุกอย่างเป็นภาพจำลอง</p></div>
+    <a class="btn" href="/fix/default-error-page/">ลองแก้หน้านี้</a>
+  </div></section>
 </div>
-<div class="ground"><svg class="strata" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><use href="/assets/strata.svg?v=4#top"/></svg><div class="wrap tell">
-  <div><h1>เว็บไม่ได้พัง แต่หน้านี้เพิ่งบอกคนโจมตีว่าเราใช้อะไร</h1>
-  <p>เว็บคุณอาจมีหน้าแบบนี้อยู่ ลองเลือกวิธีแก้แล้วดูผลได้เลย ทุกอย่างเป็นภาพจำลอง</p></div>
-  <a class="btn" href="/fix/default-error-page/">ลองแก้หน้านี้</a>
-</div></div></section>
-<section class="wrap list" id="topics">
-  <h2>หัวข้อ</h2>
-  <ul>
-    <li class="on"><h3>หน้า error ตั้งต้นของ nginx</h3><p>เปิดลิงก์เสียแล้วเจอหน้าที่บอกชื่อและรุ่นของ web server</p><a class="btn" href="/fix/default-error-page/">ลองแก้</a></li>
-    <li><h3>เปิดเผยเวอร์ชันของ web server</h3><p>header บอกเลขรุ่นของ nginx หรือ Apache ทุกครั้งที่ตอบ</p><span>ยังไม่เปิด</span></li>
-    <li><h3>ไม่มี HSTS และ security headers</h3><p>เบราว์เซอร์ยังยอมเปิดเว็บผ่าน HTTP ที่ถูกดักอ่านได้</p><span>ยังไม่เปิด</span></li>
-    <li><h3>ยังเปิด TLS 1.0 และ 1.1</h3><p>รับการเชื่อมต่อด้วยโปรโตคอลที่เลิกใช้แล้ว</p><span>ยังไม่เปิด</span></li>
-  </ul>
-</section>
+<section class="section" id="topics" style="padding-bottom:0"><div class="wrap"><h2>หัวข้อ</h2></div>
+<ul class="layers">
+  <li class="on"><div class="wrap"><h3>หน้า error ตั้งต้นของ nginx</h3><p>เปิดลิงก์เสียแล้วเจอหน้าที่บอกชื่อและรุ่นของ web server</p><a class="btn" href="/fix/default-error-page/">ลองแก้</a></div></li>
+  <li><div class="wrap"><h3>เปิดเผยเวอร์ชันของ web server</h3><p>header บอกเลขรุ่นของ nginx หรือ Apache ทุกครั้งที่ตอบ</p><span>ยังไม่เปิด</span></div></li>
+  <li><div class="wrap"><h3>ไม่มี HSTS และ security headers</h3><p>เบราว์เซอร์ยังยอมเปิดเว็บผ่าน HTTP ที่ถูกดักอ่านได้</p><span>ยังไม่เปิด</span></div></li>
+  <li><div class="wrap"><h3>ยังเปิด TLS 1.0 และ 1.1</h3><p>รับการเชื่อมต่อด้วยโปรโตคอลที่เลิกใช้แล้ว</p><span>ยังไม่เปิด</span></div></li>
+</ul></section>
 </main>
-<footer class="credit bed"><svg class="strata" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="/assets/strata.svg?v=4#deep"/></svg><div class="wrap"><b>จัดทำโดยทีม CSIRT ของ Ecop</b><p>ร้านค้า โดเมน และผลลัพธ์ทั้งหมดในเว็บนี้เป็นเรื่องสมมติ เว็บนี้ไม่ได้ตรวจระบบจริง และไม่เก็บสิ่งที่คุณกด นอกจากโหมดสีที่จำไว้ในเบราว์เซอร์ของคุณเอง</p></div></footer>
+<footer class="stage credit" data-state="rock"><reflith-strata></reflith-strata><div class="wrap"><b>จัดทำโดยทีม CSIRT ของ Ecop</b><p>ร้านค้า โดเมน และผลลัพธ์ทั้งหมดในเว็บนี้เป็นเรื่องสมมติ เว็บนี้ไม่ได้ตรวจระบบจริง และไม่เก็บสิ่งที่คุณกด นอกจากโหมดสีที่จำไว้ในเบราว์เซอร์ของคุณเอง</p></div></footer>
 </body>
 </html>
