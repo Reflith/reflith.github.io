@@ -21,12 +21,12 @@
 @property --m{syntax:"<color>";inherits:true;initial-value:#e8492a}
 :root{color-scheme:dark;--bg:#10120e;--panel:#171a14;--raised:#22261e;--line:#3b4135;--ink:#edece4;--soft:#aeb2a4;
 --btn:#edece4;--btn-t:#14160f;--btn-h:#fff;--off:#2c3127;--off-t:#949a8a;--code:#090a08;--code2:#1d2019;--chrome:#2b3026;--url:#171a14;
---vuln:#e8492a;--partial:#dc9c14;--fixed:#17a077;--partial-t:#e9b547;--fixed-t:#4fcfa4;--focus:#fff;
+--vuln:#e8492a;--partial:#dc9c14;--fixed:#17a077;--vuln-t:#ff8f76;--partial-t:#e9b547;--fixed-t:#4fcfa4;--focus:#fff;
 --rock:#10120e;--a:17%;--b:24%;--c:31%;--d:38%;--e:45%;--f:51%;--g:57%;--shine:#fff 18%;
 --head:Anuphan,"Noto Sans Thai",sans-serif;--body:Looped,"Noto Sans Thai Looped","Noto Sans Thai",sans-serif;--mono:Mono,ui-monospace,Consolas,Looped,monospace}
 :root[data-theme=light]{color-scheme:light;--bg:#f0f1ec;--panel:#e2e5dc;--raised:#fff;--line:#c3c8ba;--ink:#14160f;--soft:#525748;
 --btn:#14160f;--btn-t:#fff;--btn-h:#333829;--off:#c9cdc0;--off-t:#4c5143;--code:#14160f;--code2:#2a2e24;--chrome:#d6dacd;--url:#fff;
---vuln:#c93a1d;--partial:#946000;--fixed:#0a7a57;--partial-t:#7a5000;--fixed-t:#086a4b;--focus:#14160f;
+--vuln:#c93a1d;--partial:#946000;--fixed:#0a7a57;--vuln-t:#a82c13;--partial-t:#7a5000;--fixed-t:#086a4b;--focus:#14160f;
 --a:100%;--b:95%;--c:90%;--d:85%;--e:79%;--f:73%;--g:67%;--shine:#fff 45%}
 
 /* ---------- 3 พื้นฐาน ---------- */
@@ -34,7 +34,7 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--body);overflow-x:clip}
 h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.25;margin:0;text-wrap:balance}
-h1{font-size:clamp(28px,3.6vw,46px)}h1[tabindex]{outline:0}h2{font-size:clamp(24px,2.6vw,34px)}h3{font-size:20px}
+h1{font-size:clamp(28px,3.6vw,46px)}h1[tabindex]{outline:0}.nw{white-space:nowrap}h2{font-size:clamp(24px,2.6vw,34px)}h3{font-size:20px}
 p{margin:0}a{color:inherit;text-underline-offset:.2em}
 code,pre{font-family:var(--mono)}code{font-size:.92em;overflow-wrap:anywhere}
 button,input{font:inherit;color:inherit}
@@ -94,7 +94,7 @@ reflith-strata{display:contents}
 .option input{width:20px;height:20px;margin:0;accent-color:var(--ink);outline:0}
 .option b{display:block;color:var(--ink);font:600 17px/1.45 var(--head)}.option span{font-size:15px;line-height:1.5;color:var(--soft)}
 .best{display:inline-block;margin-left:4px;padding:2px 8px;border-radius:5px;background:#0a7a57;color:#fff;font:600 13px/1.4 var(--head);vertical-align:1px}
-.tag{font:600 14px/1.3 var(--head);color:var(--soft)}.tag.partial{color:var(--partial-t)}.tag.fixed{color:var(--fixed-t)}
+.tag{font:600 14px/1.3 var(--head);color:var(--soft)}.tag.vuln{color:var(--vuln-t)}.tag.partial{color:var(--partial-t)}.tag.fixed{color:var(--fixed-t)}
 
 /* เบราว์เซอร์จำลองพร้อมผลตรวจ */
 .browser{container-type:inline-size;background:var(--raised);color:var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 2px 0 rgb(0 0 0/.18),0 18px 40px -18px rgb(0 0 0/.5)}
@@ -103,7 +103,7 @@ reflith-strata{display:contents}
 .browser .url{flex:1;margin-left:4px;background:var(--url);border-radius:6px;padding:3px 10px;font:13px/1.6 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @container (max-width:320px){.browser .bar i{display:none}.browser .url{margin:0;font-size:12px}}
 /* จอคอมย่อส่วน: หน้าใน iframe กว้างกว่ากรอบ แล้วย่อลงเหลือ 80% */
-.browser .view{position:relative;aspect-ratio:16/10;overflow:hidden}.browser .view:has(pre){width:100%;min-height:236px}
+.browser .view{position:relative;aspect-ratio:16/10;overflow:hidden}.browser .view:has(pre){width:100%;min-height:clamp(236px,37svh,340px)}
 .browser iframe{display:block;width:calc(100%/.8);height:calc(100%/.8);transform:scale(.8);transform-origin:0 0;border:0;background:#fff;color-scheme:light;transition:opacity .25s}
 .browser pre{position:absolute;inset:0;margin:0;overflow:auto;padding:12px 14px;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;transition:opacity .25s}.browser pre:focus-visible{outline-color:var(--focus);outline-offset:-3px}
 .browser .view::after{content:"";position:absolute;inset:0 auto auto 0;height:4px;width:0;background:var(--m,var(--vuln))}

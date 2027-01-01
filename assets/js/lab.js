@@ -2,12 +2,13 @@
    mountLab(main, หัวข้อ) วาดหน้าใหม่ทุกครั้งที่เข้ามา
    หน้าจอเดียวไม่สลับ: 1 เลือกวิธีแก้, 2 กด Deploy, 3 ดูผล อยากลองวิธีอื่นก็เลือกใหม่แล้ว Deploy ซ้ำ
    ทุกอย่างอยู่ในหน่วยความจำของหน้านี้ F5 แล้วกลับไปจุดที่มีช่องโหว่
-   topic = ฟังก์ชันที่รับระบบที่เลือก (SHOP.systems) แล้วคืนเนื้อหาของหัวข้อสำหรับระบบนั้น
+   topic = ฟังก์ชันที่รับระบบที่เลือก แล้วคืนเนื้อหาของหัวข้อสำหรับระบบนั้น
+   topic.systems = ระบบที่เลือกได้ในหัวข้อนี้ ถ้าไม่ใส่ใช้ SHOP.systems ถ้ามีตัวเดียวจะไม่โชว์ปุ่มเลือก
    fix = วิธีแก้จาก ?fix= ใน URL เปิดมาแล้วเห็นผลของวิธีนั้นเลย
    on = ระบบจาก ?on= ใน URL
    setQuery = แก้ ?fix= และ ?on= ใน URL ให้ตรงกับสิ่งที่เห็น */
 window.mountLab = (root, topic, {fix, on, setQuery}) => {
-const systems = window.SHOP.systems, P = systems.find(s => s.id === on) || systems[0], T = topic(P);
+const systems = topic.systems || window.SHOP.systems, P = systems.find(s => s.id === on) || systems[0], T = topic(P);
 const dropFix = () => setQuery({fix: null});
 setQuery({on: P === systems[0] ? null : P.id});
 const $ = id => document.getElementById(id);
@@ -26,7 +27,7 @@ root.innerHTML = `<nav class="rail" id="rail" data-state="vuln" aria-label="ข�
 <div class="lab"><div class="bench">
 <section class="work" aria-label="แก้ไข">
   <h2 class="name" tabindex="-1">${T.title}</h2>
-  <fieldset id="systems" class="systems"><legend>ดูตัวอย่างของ</legend><div>${systems.map(s =>
+  <fieldset id="systems" class="systems"${systems.length > 1 ? '' : ' hidden'}><legend>ดูตัวอย่างของ</legend><div>${systems.map(s =>
     `<label><input type="radio" name="system" value="${s.id}" autocomplete="off"${s === P ? ' checked' : ''}><b>${s.name}</b>${s.osName}</label>`).join('')}</div></fieldset>
   <fieldset id="opts"><legend class="step now" id="n1"><i>1</i>เลือกวิธีแก้</legend>${options.map(o =>
     `<label class="option"><input type="radio" name="opt" value="${o.id}" autocomplete="off"><span><b>${o.title}${o.best ? ' <em class="best">แนะนำ</em>' : ''}</b>${o.note}</span><em class="tag"></em></label>`).join('')}</fieldset>
@@ -57,7 +58,8 @@ const wait = ms => new Promise(r => setTimeout(() => root.isConnected && r(), st
 
 let live = null, pick = null, file = 0, now = 1, hold = null;
 const option = id => T.options.find(o => o.id === id);
-const verdict = id => !id ? 'vuln' : T.checks(p => T.respond(id, p)).every(c => c.ok) ? 'fixed' : 'partial';
+// useless = วิธีที่คนชอบใช้แต่ไม่ได้ปิดช่องโหว่เลย
+const verdict = id => !id || option(id).useless ? 'vuln' : T.checks(p => T.respond(id, p)).every(c => c.ok) ? 'fixed' : 'partial';
 const words = {vuln: 'ยังมีช่องโหว่', partial: 'แก้ได้บางส่วน', fixed: 'แก้แล้ว'};
 const icons = {
   ok: ['ผ่าน', 'fixed', 'M6.5 12.5l3.5 3.5 7.5-8', '#fff'],

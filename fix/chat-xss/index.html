@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>ฝังโค้ดผ่านข้อความแชต (XSS): คำอธิบายและวิธีแก้</title>
+<meta name="description" content="ฝังโค้ดผ่านข้อความแชต (XSS) คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=11"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=11">
+<link rel="stylesheet" href="/assets/css/home.css?v=11">
+<link rel="stylesheet" href="/assets/css/lab.css?v=11">
+<link rel="stylesheet" href="/assets/css/style.css?v=11">
+<script defer src="/assets/js/shop.js?v=11"></script>
+<script defer src="/assets/js/lab.js?v=11"></script>
+<script defer src="/assets/js/app.js?v=11"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>ฝังโค้ดผ่าน<span class="nw">ข้อความแชต</span> (XSS)</h1>
+      <p>หน้าแชตเอาข้อความของลูกค้าหรือคำตอบของบอตไปแสดงเป็น HTML โค้ดที่แฝงมาจึงทำงานในเบราว์เซอร์ของคนที่เปิดอ่าน</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กในโค้ดของคุณ</h2>
+      <div class="command"><code>grep -rnE "innerHTML|v-html|dangerouslySetInnerHTML" src/</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">src/chat.js:48:  <mark>bubble.innerHTML = message.text</mark>;</pre>
+      <p>ทุกบรรทัดที่เจอ ให้ดูว่าข้อความมาจากผู้ใช้หรือจากบอตหรือเปล่า ถ้าใช่ แปลว่าเสี่ยง</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>อยากให้แชตแสดงตัวหนาหรือลิงก์ได้ จึงแสดงข้อความเป็น HTML โดยไม่ได้กรองก่อน</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>ทำอะไรก็ได้ในชื่อพนักงานที่เปิดอ่านแชต</li><li>ขโมย session ถ้า cookie ไม่ได้ตั้ง HttpOnly</li><li>เปลี่ยนหน้าเว็บให้หลอกเอารหัสผ่าน</li></ul><p class="soft">คำตอบของบอตก็เชื่อไม่ได้ เพราะมีคนสั่งให้บอตพูดตามได้</p></section>
+    <section><h2>แก้ยังไง</h2><p>แสดงเป็นข้อความธรรมดา ถ้าต้องมีตัวหนาหรือลิงก์ ให้กรองด้วย DOMPurify ทุกครั้งก่อนแสดง</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/79.html">CWE-79 Cross-site Scripting</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A05_2025-Injection/">A05 Injection</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/07-Input_Validation_Testing/02-Testing_for_Stored_Cross_Site_Scripting">WSTG-INPV-02 Stored Cross Site Scripting</a></dd></div>
+    <div><dt>สำหรับ AI</dt><dd><a href="https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/">LLM05:2025 Improper Output Handling</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="chat-xss"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

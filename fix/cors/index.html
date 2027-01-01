@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>CORS อนุญาตทุกเว็บ: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="CORS อนุญาตทุกเว็บ คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=11"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=11">
+<link rel="stylesheet" href="/assets/css/home.css?v=11">
+<link rel="stylesheet" href="/assets/css/lab.css?v=11">
+<link rel="stylesheet" href="/assets/css/style.css?v=11">
+<script defer src="/assets/js/shop.js?v=11"></script>
+<script defer src="/assets/js/lab.js?v=11"></script>
+<script defer src="/assets/js/app.js?v=11"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>CORS อนุญาตทุกเว็บ</h1>
+      <p>API บอกเบราว์เซอร์ว่าเว็บไหนก็อ่านคำตอบได้ พร้อมแนบ cookie ของลูกค้าไปด้วย เว็บอื่นจึงอาจอ่านข้อมูลลูกค้าที่ login ค้างไว้ได้</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>curl -sI -H "Origin: https://evil.example" https://your-api.example/</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">Access-Control-Allow-Origin: <mark>https://evil.example</mark>
+Access-Control-Allow-Credentials: <mark>true</mark></pre>
+      <p>ถ้าชื่อเว็บที่เราแต่งขึ้นถูกส่งกลับมา พร้อม Credentials: true แปลว่าอนุญาตทุกเว็บ</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>ตั้งให้อนุญาตทั้งหมดไว้ก่อนเพื่อให้พัฒนาง่าย หรือให้โค้ดส่งชื่อเว็บที่ขอกลับไปโดยไม่เทียบกับรายชื่อ</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>หลอกให้ลูกค้าเปิดเว็บหนึ่ง แล้วอ่านข้อมูลจากบัญชีลูกค้า</li><li>ส่งคำสั่งแทนลูกค้า ถ้า API รับคำสั่งด้วย cookie อย่างเดียว</li></ul><p class="soft">จะสำเร็จไหมขึ้นกับการตั้งค่า SameSite ของ cookie ด้วย และใช้ไม่ได้ถ้าเว็บไม่ได้ใช้ cookie</p></section>
+    <section><h2>แก้ยังไง</h2><p>ใส่ชื่อเว็บที่อนุญาตทีละชื่อ แล้วเทียบให้ตรงทั้งชื่อ ถ้าเป็น API สาธารณะ ให้ใช้ * โดยไม่รับ cookie</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/942.html">CWE-942 Permissive Cross-domain Security Policy with Untrusted Domains</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/">A02 Security Misconfiguration</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/11-Client-side_Testing/07-Testing_Cross_Origin_Resource_Sharing">WSTG-CLNT-07 Cross Origin Resource Sharing</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="cors"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>SSH ยังรับวิธีเข้ารหัสแบบเก่า: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="SSH ยังรับวิธีเข้ารหัสแบบเก่า คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=11"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=11">
+<link rel="stylesheet" href="/assets/css/home.css?v=11">
+<link rel="stylesheet" href="/assets/css/lab.css?v=11">
+<link rel="stylesheet" href="/assets/css/style.css?v=11">
+<script defer src="/assets/js/shop.js?v=11"></script>
+<script defer src="/assets/js/lab.js?v=11"></script>
+<script defer src="/assets/js/app.js?v=11"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>SSH ยังรับวิธีเข้ารหัสแบบเก่า</h1>
+      <p>server ยังยอมให้ต่อ SSH ด้วยวิธีที่ใช้ SHA-1 ซึ่งเลิกแนะนำให้ใช้แล้ว ทั้งที่โปรแกรมปัจจุบันใช้แบบใหม่กันหมด</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเครื่องของคุณ</h2>
+      <div class="command"><code>nmap --script ssh2-enum-algos -p 22 your-server.example</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">|   kex_algorithms: (9)
+|       <mark>diffie-hellman-group14-sha1</mark>
+|   server_host_key_algorithms: (4)
+|       <mark>ssh-rsa</mark>
+|   mac_algorithms: (10)
+|       <mark>hmac-sha1</mark></pre>
+      <p>มองหาชื่อที่มี sha1 รวมถึง ssh-rsa และ umac-64 ถ้ามีตัวใดตัวหนึ่ง แปลว่ายังรับของเก่าอยู่</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>ค่าที่ติดตั้งมายังเหลือ SHA-1 ไว้บางส่วน และบางเครื่องมีคนเปิดเพิ่มให้อุปกรณ์เก่าต่อได้ แล้วไม่ได้ปิดกลับ</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>คนที่อยู่ระหว่างทางมีโอกาสปลอมหรือแก้ข้อมูลได้ง่ายกว่าแบบใหม่</li><li>ระบบที่ต้องผ่านการตรวจมาตรฐานจะไม่ผ่าน</li></ul><p class="soft">ใช้เจาะตรงๆ ได้ยากมาก แต่ปิดได้โดยไม่กระทบโปรแกรมรุ่นปัจจุบัน</p></section>
+    <section><h2>แก้ยังไง</h2><p>ปิดทั้ง 3 ส่วนที่ใช้ SHA-1 คือ MAC การแลกกุญแจ และลายเซ็นของเครื่อง บน Red Hat ให้ปิดผ่าน crypto policy</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/327.html">CWE-327 Use of a Broken or Risky Cryptographic Algorithm</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/">A04 Cryptographic Failures</a></dd></div>
+    <div><dt>คู่มือ</dt><dd><a href="https://man.openbsd.org/sshd_config">sshd_config (OpenBSD)</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="ssh-old"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

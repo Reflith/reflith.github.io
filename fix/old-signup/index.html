@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>หน้าสมัครเก่ายังใช้ได้: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="หน้าสมัครเก่ายังใช้ได้ คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=11"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=11">
+<link rel="stylesheet" href="/assets/css/home.css?v=11">
+<link rel="stylesheet" href="/assets/css/lab.css?v=11">
+<link rel="stylesheet" href="/assets/css/style.css?v=11">
+<script defer src="/assets/js/shop.js?v=11"></script>
+<script defer src="/assets/js/lab.js?v=11"></script>
+<script defer src="/assets/js/app.js?v=11"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>หน้าสมัครเก่ายังใช้ได้</h1>
+      <p>มีหน้าสมัครใหม่ที่ตรวจเข้มขึ้นแล้ว แต่หน้าหรือ API เดิมยังเปิดอยู่ คนจึงข้ามขั้นตอนตรวจได้</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>curl -s -o /dev/null -w "%{http_code}\n" https://your-domain.example/register-old</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่"><mark>200</mark></pre>
+      <p>ใช้ที่อยู่ของหน้าเก่าที่คุณเคยมี ถ้าได้ 200 แปลว่ายังเปิดอยู่ ลองกับ API รุ่นเก่า เช่น /api/v1/ ด้วย</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>ตอนเปิดหน้าใหม่มักเอาแค่ลิงก์เก่าออกจากเมนู ส่วนหน้าและ API เดิมยังทำงานอยู่ข้างหลัง</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>สร้างบัญชีจำนวนมากโดยไม่ต้องยืนยันตัวตน</li><li>ใช้จุดอ่อนที่แก้ไปแล้วในหน้าใหม่ แต่ยังอยู่ในหน้าเก่า</li></ul><p class="soft">ความเสียหายขึ้นกับว่าบัญชีที่สมัครทางเก่าทำอะไรได้บ้าง</p></section>
+    <section><h2>แก้ยังไง</h2><p>ลบทั้งหน้าและ API เก่า ให้เหลือทางสมัครทางเดียว แล้วตรวจบัญชีที่สมัครผ่านทางเก่า</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/425.html">CWE-425 Direct Request (Forced Browsing)</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/">A01 Broken Access Control</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/03-Identity_Management_Testing/02-Test_User_Registration_Process">WSTG-IDNT-02 User Registration Process</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="old-signup"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>
