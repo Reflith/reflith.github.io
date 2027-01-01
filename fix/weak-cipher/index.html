@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>ยังรับ cipher แบบเก่า: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="ยังรับ cipher แบบเก่า คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=12"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=12">
+<link rel="stylesheet" href="/assets/css/home.css?v=12">
+<link rel="stylesheet" href="/assets/css/lab.css?v=12">
+<link rel="stylesheet" href="/assets/css/style.css?v=12">
+<script defer src="/assets/js/shop.js?v=12"></script>
+<script defer src="/assets/js/lab.js?v=12"></script>
+<script defer src="/assets/js/app.js?v=12"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>ยังรับ cipher แบบเก่า</h1>
+      <p>เปิดเฉพาะ TLS 1.2 ขึ้นไปแล้ว แต่ server ยังรับวิธีเข้ารหัสรุ่นเก่า เช่น แบบ CBC หรือแบบที่แลกกุญแจด้วย RSA</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>nmap --script ssl-enum-ciphers -p 443 your-domain.example</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">|   TLSv1.2:
+|       TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 (secp256r1) - A
+|       <mark>TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA</mark> (secp256r1) - A
+|       <mark>TLS_RSA_WITH_AES_128_CBC_SHA</mark> (rsa 2048) - A</pre>
+      <p>มองหาชื่อที่มี CBC หรือขึ้นต้นด้วย TLS_RSA ถึง nmap จะให้เกรด A รายงานตรวจส่วนใหญ่ก็ยังนับเป็นแบบอ่อน</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>ค่าที่ติดตั้งมาเผื่ออุปกรณ์เก่าไว้ จึงเปิดวิธีเข้ารหัสมาให้มากกว่าที่ต้องใช้</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>ถ้ากุญแจของ server หลุด ข้อมูลเก่าที่เคยดักไว้จะถอดได้ทั้งหมด (แบบ TLS_RSA)</li><li>แบบ CBC เคยมีวิธีโจมตีหลายแบบ ถ้าโปรแกรมฝั่งใดฝั่งหนึ่งไม่ได้อัปเดต</li></ul><p class="soft">คนโจมตีต้องอยู่ระหว่างทาง เบราว์เซอร์ปัจจุบันเลือกแบบใหม่เองอยู่แล้ว</p></section>
+    <section><h2>แก้ยังไง</h2><p>ระบุรายชื่อให้เหลือเฉพาะ ECDHE คู่กับ AES-GCM หรือ ChaCha20</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/326.html">CWE-326 Inadequate Encryption Strength</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/">A04 Cryptographic Failures</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/09-Testing_for_Weak_Cryptography/01-Testing_for_Weak_Transport_Layer_Security">WSTG-CRYP-01 Weak Transport Layer Security</a></dd></div>
+    <div><dt>ตัวช่วยสร้างค่า</dt><dd><a href="https://ssl-config.mozilla.org/">Mozilla SSL Configuration Generator</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="weak-cipher"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

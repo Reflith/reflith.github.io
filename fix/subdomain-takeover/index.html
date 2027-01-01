@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>โดเมนย่อยที่เลิกใช้โดนยึดได้: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="โดเมนย่อยที่เลิกใช้โดนยึดได้ คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=12"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=12">
+<link rel="stylesheet" href="/assets/css/home.css?v=12">
+<link rel="stylesheet" href="/assets/css/lab.css?v=12">
+<link rel="stylesheet" href="/assets/css/style.css?v=12">
+<script defer src="/assets/js/shop.js?v=12"></script>
+<script defer src="/assets/js/lab.js?v=12"></script>
+<script defer src="/assets/js/app.js?v=12"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>โดเมนย่อยที่เลิกใช้โดนยึดได้</h1>
+      <p>ลบเว็บที่ฝากไว้กับผู้ให้บริการแล้ว แต่ DNS ยังชี้ไปที่เดิม ใครสมัครชื่อนั้นได้ก่อน ก็ได้โดเมนย่อยของเราไป</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กโดเมนของคุณ</h2>
+      <div class="command"><code>curl -s https://promo.your-domain.example | head -5</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่"><mark>There isn’t a GitHub Pages site here.</mark></pre>
+      <p>ไล่ลองทุกโดเมนย่อยที่เป็น CNAME ถ้าผู้ให้บริการตอบว่าไม่มีเว็บนี้ แปลว่าเสี่ยงโดนยึด</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>ตอนเลิกโปรเจกต์ลบแต่ตัวเว็บ เพราะ DNS อยู่กับอีกทีม</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>ทำหน้า login ปลอมที่อยู่บนโดเมนจริงของเรา</li><li>อ่าน cookie ที่แชร์ทั้งโดเมน</li><li>ใช้ชื่อเสียงของโดเมนเราทำเว็บผิดกฎหมาย</li></ul><p class="soft">ผู้ให้บริการบางรายให้ยืนยันเจ้าของโดเมนก่อน จึงยึดไม่ได้ทุกกรณี แต่ record ที่ค้างก็ควรลบอยู่ดี</p></section>
+    <section><h2>แก้ยังไง</h2><p>ลบ record ที่ไม่ใช้ และลบ DNS ก่อนลบเว็บทุกครั้ง</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd>ไม่มีรหัสที่ตรงตัว</dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/02-Configuration_and_Deployment_Management_Testing/10-Test_for_Subdomain_Takeover">WSTG-CONF-10 Subdomain Takeover</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="subdomain-takeover"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

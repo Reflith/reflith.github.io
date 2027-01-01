@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>ใช้รหัสผ่านที่ติดมากับโปรแกรม: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="ใช้รหัสผ่านที่ติดมากับโปรแกรม คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=12"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=12">
+<link rel="stylesheet" href="/assets/css/home.css?v=12">
+<link rel="stylesheet" href="/assets/css/lab.css?v=12">
+<link rel="stylesheet" href="/assets/css/style.css?v=12">
+<script defer src="/assets/js/shop.js?v=12"></script>
+<script defer src="/assets/js/lab.js?v=12"></script>
+<script defer src="/assets/js/app.js?v=12"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>ใช้รหัสผ่าน<span class="nw">ที่ติดมากับโปรแกรม</span></h1>
+      <p>ติดตั้งโปรแกรมแล้วใช้รหัสตั้งต้นต่อ เช่น admin / admin ใครเปิดคู่มือดูก็เข้าได้ในฐานะผู้ดูแล</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กระบบของคุณ</h2>
+      <div class="command"><code>curl -s -u admin:admin http://your-server.example:3000/api/org</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่"><mark>{"id":1,"name":"Main Org."}</mark></pre>
+      <p>ตัวอย่างนี้คือ Grafana ถ้าได้ข้อมูลกลับมาแปลว่ารหัสตั้งต้นยังใช้ได้ ลองกับทุกโปรแกรมที่มีหน้า login</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>ติดตั้งไว้ลองใช้ แล้วกลายเป็นของจริงโดยไม่มีใครกลับมาเปลี่ยนรหัส</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>เข้าเป็นผู้ดูแลได้ทันทีโดยไม่ต้องเจาะ</li><li>ใช้เป็นทางผ่านไประบบอื่น เพราะโปรแกรมพวกนี้มักเก็บรหัสของระบบอื่นไว้</li></ul><p class="soft">รวมถึง router, กล้อง, เครื่องพิมพ์ และ UPS ไม่ใช่แค่เว็บ</p></section>
+    <section><h2>แก้ยังไง</h2><p>เปลี่ยนรหัสก่อนต่อเข้าเครือข่าย ใช้ login กลางของบริษัท และถอดโปรแกรมที่ไม่ได้ใช้</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/1392.html">CWE-1392 Use of Default Credentials</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A07_2025-Authentication_Failures/">A07 Authentication Failures</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/04-Authentication_Testing/02-Testing_for_Default_Credentials">WSTG-ATHN-02 Default Credentials</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="default-password"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

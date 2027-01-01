@@ -18,7 +18,7 @@ function page(path) {
 function topic(name) {
   if (!topics.has(name)) topics.set(name, new Promise((ok, bad) => {
     const s = document.createElement('script');
-    s.src = `/assets/js/topics/${name}.js?v=11`;
+    s.src = `/assets/js/topics/${name}.js?v=12`;
     s.onload = () => ok(window.TOPICS[name]);
     s.onerror = () => { topics.delete(name); bad(new Error(name)); };
     document.head.append(s);
@@ -109,4 +109,17 @@ const lab = document.querySelector('[data-topic]');
 if (lab) topic(lab.dataset.topic).then(data => { mount(data); settle(location.hash); });
 else if (location.hash) settle(location.hash);
 warm();
+
+// ช่องค้นหาในหน้าหลัก
+addEventListener('input', e => {
+  if (e.target.id !== 'find') return;
+  const words = e.target.value.toLowerCase().split(/\s+/).filter(Boolean);
+  let found = 0;
+  document.querySelectorAll('.group').forEach(g => {
+    let n = 0;
+    g.querySelectorAll('li').forEach(li => { const text = (li.textContent + ' ' + li.dataset.k).toLowerCase(); li.hidden = !words.every(w => text.includes(w)); n += !li.hidden; });
+    g.hidden = !n; found += n;
+  });
+  document.getElementById('none').hidden = found > 0;
+});
 })();

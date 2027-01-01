@@ -7,14 +7,14 @@
 <title>Reflith ลองแก้ช่องโหว่ในหน้าจำลอง</title>
 <meta name="description" content="เลือกวิธีแก้ช่องโหว่ที่เจอบ่อย กด Deploy แล้วดูว่าหน้าเว็บเปลี่ยนไปอย่างไร ทุกอย่างเป็นภาพจำลองในเบราว์เซอร์">
 <link rel="icon" href="/assets/img/icon.svg">
-<script src="/assets/js/reflith.js?v=11"></script>
-<link rel="stylesheet" href="/assets/css/reflith.css?v=11">
-<link rel="stylesheet" href="/assets/css/home.css?v=11">
-<link rel="stylesheet" href="/assets/css/lab.css?v=11">
-<link rel="stylesheet" href="/assets/css/style.css?v=11">
-<script defer src="/assets/js/shop.js?v=11"></script>
-<script defer src="/assets/js/lab.js?v=11"></script>
-<script defer src="/assets/js/app.js?v=11"></script>
+<script src="/assets/js/reflith.js?v=12"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=12">
+<link rel="stylesheet" href="/assets/css/home.css?v=12">
+<link rel="stylesheet" href="/assets/css/lab.css?v=12">
+<link rel="stylesheet" href="/assets/css/style.css?v=12">
+<script defer src="/assets/js/shop.js?v=12"></script>
+<script defer src="/assets/js/lab.js?v=12"></script>
+<script defer src="/assets/js/app.js?v=12"></script>
 </head>
 <body>
 <reflith-top></reflith-top>
@@ -31,39 +31,60 @@
     <a class="btn" href="/fix/default-error-page/#lab">ลองแก้หน้านี้</a>
   </div></section>
 </div>
-<section class="topics" id="topics"><div class="wrap head"><h2>หัวข้อ</h2><p class="soft">อ่านคำอธิบาย แล้วลองเลือกวิธีแก้ดูผลได้ทุกเรื่อง พร้อมตัวอย่างตามระบบที่คุณใช้</p></div>
-<section class="group"><div class="wrap"><div class="lead"><h3>Web server และการเชื่อมต่อ</h3><p class="soft">nginx, Apache, IIS และ SSH</p></div>
+<section class="topics" id="topics"><div class="wrap head"><div><h2>35 หัวข้อ</h2><p class="soft">อ่านคำอธิบาย แล้วลองเลือกวิธีแก้ดูผลได้ทุกเรื่อง พร้อมตัวอย่างตามระบบที่คุณใช้</p></div>
+<label class="find"><span>ค้นหาหัวข้อ</span><input type="search" id="find" placeholder="เช่น cookie, XSS, S3" autocomplete="off"></label><p class="soft none" id="none" role="status" hidden>ไม่เจอหัวข้อนี้ ลองพิมพ์คำอื่นหรือชื่อภาษาอังกฤษ</p></div>
+<section class="group"><div class="wrap"><div class="lead"><h3>Web server และ HTTPS</h3><p class="soft">nginx, Apache และ IIS</p></div>
 <ul>
-  <li><a href="/fix/default-error-page/"><b>หน้า error ตั้งต้นของ web server</b><span>เปิดลิงก์เสียแล้วรู้ว่าใช้โปรแกรมอะไร</span></a></li>
-  <li><a href="/fix/version-disclosure/"><b>เว็บบอกเลขเวอร์ชันให้คนนอกรู้</b><span>header บอกเลขรุ่นทุกครั้งที่ตอบ</span></a></li>
-  <li><a href="/fix/hsts/"><b>ไม่มี HSTS</b><span>เบราว์เซอร์ยังยอมเปิดเว็บผ่าน HTTP</span></a></li>
-  <li><a href="/fix/security-headers/"><b>ไม่มี security headers</b><span>เว็บอื่นเอาหน้าเราไปซ้อนได้</span></a></li>
-  <li><a href="/fix/tls-old/"><b>ยังเปิด TLS 1.0 และ 1.1</b><span>รับโปรโตคอลที่เลิกใช้แล้ว</span></a></li>
-  <li><a href="/fix/ssh-old/"><b>SSH ยังรับวิธีเข้ารหัสแบบเก่า</b><span>ยังต่อด้วย SHA-1 ได้</span></a></li>
-  <li><a href="/fix/ip-access/"><b>เข้าเว็บผ่าน IP ได้</b><span>สแกน IP แล้วรู้ชื่อโดเมนของเรา</span></a></li>
+  <li data-k="default error page error page 404"><a href="/fix/default-error-page/"><b>หน้า error ตั้งต้นของ web server</b><span>เปิดลิงก์เสียแล้วรู้ว่าใช้โปรแกรมอะไร</span></a></li>
+  <li data-k="version disclosure banner server tokens"><a href="/fix/version-disclosure/"><b>เว็บบอกเลขเวอร์ชันให้คนนอกรู้</b><span>header บอกเลขรุ่นทุกครั้งที่ตอบ</span></a></li>
+  <li data-k="hsts https http strict transport"><a href="/fix/hsts/"><b>ไม่มี HSTS</b><span>เบราว์เซอร์ยังยอมเปิดเว็บผ่าน HTTP</span></a></li>
+  <li data-k="security headers csp clickjacking x-frame-options"><a href="/fix/security-headers/"><b>ไม่มี security headers</b><span>เว็บอื่นเอาหน้าเราไปซ้อนได้</span></a></li>
+  <li data-k="tls old ssl"><a href="/fix/tls-old/"><b>ยังเปิด TLS 1.0 และ 1.1</b><span>รับโปรโตคอลที่เลิกใช้แล้ว</span></a></li>
+  <li data-k="weak cipher ssl tls cbc forward secrecy"><a href="/fix/weak-cipher/"><b>ยังรับ cipher แบบเก่า</b><span>CBC และการแลกกุญแจแบบ RSA</span></a></li>
+  <li data-k="cert expired ssl tls certificate"><a href="/fix/cert-expired/"><b>ใบรับรอง HTTPS หมดอายุ</b><span>ลูกค้าเจอหน้าคำเตือนแทนหน้าเว็บ</span></a></li>
+  <li data-k="directory listing directory listing index of autoindex"><a href="/fix/directory-listing/"><b>โฟลเดอร์โชว์รายชื่อไฟล์</b><span>เลือกโหลดไฟล์สำรองได้เลย</span></a></li>
+  <li data-k="http put http methods webdav delete options trace"><a href="/fix/http-put/"><b>ใครก็วางไฟล์บนเว็บได้</b><span>เว็บรับ PUT และ DELETE</span></a></li>
+  <li data-k="ip access origin ip"><a href="/fix/ip-access/"><b>เข้าเว็บผ่าน IP ได้</b><span>สแกน IP แล้วรู้ชื่อโดเมนของเรา</span></a></li>
 </ul></div></section>
-<section class="group"><div class="wrap"><div class="lead"><h3>ของที่ลืมปิด</h3><p class="soft">ค่าตั้งและของเก่าที่ติดขึ้นเครื่องจริง</p></div>
+<section class="group"><div class="wrap"><div class="lead"><h3>ของที่ลืมปิด</h3><p class="soft">ไฟล์ หน้า และค่าที่ไม่ควรติดขึ้นเครื่องจริง</p></div>
 <ul>
-  <li><a href="/fix/phpinfo/"><b>ลืมไฟล์ phpinfo() ไว้</b><span>ใครเปิดก็เห็นค่าตั้งทั้งเครื่อง</span></a></li>
-  <li><a href="/fix/debug-mode/"><b>เปิด debug mode บนเครื่องจริง</b><span>error แล้วบอกชื่อไฟล์และฐานข้อมูล</span></a></li>
-  <li><a href="/fix/api-docs/"><b>เปิดเอกสาร API ให้คนนอกอ่าน</b><span>เห็น API ทุกตัว รวมถึงของแอดมิน</span></a></li>
-  <li><a href="/fix/cors/"><b>CORS อนุญาตทุกเว็บ</b><span>เว็บอื่นอาจอ่านข้อมูลลูกค้าได้</span></a></li>
-  <li><a href="/fix/maps-key/"><b>Google Maps key ใช้ที่ไหนก็ได้</b><span>คนอื่นใช้ แต่เราเป็นคนจ่าย</span></a></li>
-  <li><a href="/fix/old-signup/"><b>หน้าสมัครเก่ายังใช้ได้</b><span>ข้ามขั้นตอนยืนยันตัวตนได้</span></a></li>
-  <li><a href="/fix/js-library/"><b>JavaScript library เก่าที่มีช่องโหว่</b><span>ใช้รุ่นที่มีประกาศช่องโหว่แล้ว</span></a></li>
+  <li data-k="exposed files git env backup source code"><a href="/fix/exposed-files/"><b>ไฟล์ .git และ .env เปิดได้</b><span>โค้ดและรหัสผ่านหลุดจากเว็บ</span></a></li>
+  <li data-k="admin exposed admin panel login"><a href="/fix/admin-exposed/"><b>หน้าแอดมินเปิดจากเน็ตได้</b><span>ไล่เดารหัสได้จากทั่วโลก</span></a></li>
+  <li data-k="default password default credentials"><a href="/fix/default-password/"><b>ใช้รหัสที่ติดมากับโปรแกรม</b><span>admin / admin ยังเข้าได้</span></a></li>
+  <li data-k="debug mode stack trace error"><a href="/fix/debug-mode/"><b>เปิด debug mode บนเครื่องจริง</b><span>error แล้วบอกชื่อไฟล์และฐานข้อมูล</span></a></li>
+  <li data-k="phpinfo php"><a href="/fix/phpinfo/"><b>ลืมไฟล์ phpinfo() ไว้</b><span>ใครเปิดก็เห็นค่าตั้งทั้งเครื่อง</span></a></li>
+  <li data-k="api docs swagger openapi"><a href="/fix/api-docs/"><b>เปิดเอกสาร API ให้คนนอกอ่าน</b><span>เห็น API ทุกตัว รวมถึงของแอดมิน</span></a></li>
+  <li data-k="cors cross-origin"><a href="/fix/cors/"><b>CORS อนุญาตทุกเว็บ</b><span>เว็บอื่นอาจอ่านข้อมูลลูกค้าได้</span></a></li>
+  <li data-k="js library outdated component cve jquery"><a href="/fix/js-library/"><b>JavaScript library เก่าที่มีช่องโหว่</b><span>ใช้รุ่นที่มีประกาศช่องโหว่แล้ว</span></a></li>
+  <li data-k="no sri subresource integrity cdn third party"><a href="/fix/no-sri/"><b>โหลด script โดยไม่ตรวจไฟล์</b><span>CDN โดนแก้ เว็บเราโดนด้วย</span></a></li>
+  <li data-k="maps key api key"><a href="/fix/maps-key/"><b>Google Maps key ใช้ที่ไหนก็ได้</b><span>คนอื่นใช้ แต่เราเป็นคนจ่าย</span></a></li>
+  <li data-k="old signup register registration"><a href="/fix/old-signup/"><b>หน้าสมัครเก่ายังใช้ได้</b><span>ข้ามขั้นตอนยืนยันตัวตนได้</span></a></li>
 </ul></div></section>
-<section class="group"><div class="wrap"><div class="lead"><h3>โค้ดของแอป</h3><p class="soft">ต้องแก้ในโค้ด ตัวอย่างเป็นแนวทาง</p></div>
+<section class="group"><div class="wrap"><div class="lead"><h3>DNS, cloud และเครือข่าย</h3><p class="soft">นอกเว็บ แต่โดนได้เหมือนกัน</p></div>
 <ul>
-  <li><a href="/fix/sql-injection/"><b>SQL injection</b><span>พิมพ์คำสั่งเข้าไปในฐานข้อมูลได้</span></a></li>
-  <li><a href="/fix/file-upload/"><b>อัปโหลดไฟล์ที่รันได้</b><span>ส่งไฟล์เข้ามาแล้วสั่งงานเครื่องได้</span></a></li>
-  <li><a href="/fix/role-escalation/"><b>ตั้งตัวเองเป็นแอดมินได้</b><span>server เชื่อสิทธิ์ที่ส่งมาในคำขอ</span></a></li>
-  <li><a href="/fix/idor/"><b>เปลี่ยนเลขใน URL แล้วเห็นข้อมูลคนอื่น</b><span>ไม่ได้เช็กว่าเป็นของใคร (IDOR)</span></a></li>
-  <li><a href="/fix/open-api/"><b>API ให้ข้อมูลโดยไม่ต้อง login</b><span>เช็กแค่ที่หน้าเว็บ ไม่ได้เช็กที่ API</span></a></li>
+  <li data-k="email spoof spoofing phishing"><a href="/fix/email-spoof/"><b>คนอื่นส่งอีเมลในชื่อเราได้</b><span>ไม่มี SPF, DKIM หรือ DMARC</span></a></li>
+  <li data-k="subdomain takeover subdomain takeover dangling cname"><a href="/fix/subdomain-takeover/"><b>โดเมนย่อยโดนยึดได้</b><span>ลบเว็บแล้วแต่ลืมลบ DNS</span></a></li>
+  <li data-k="public bucket bucket aws azure gcp"><a href="/fix/public-bucket/"><b>ที่เก็บไฟล์บน cloud เปิดโล่ง</b><span>S3, Cloud Storage, Blob Storage</span></a></li>
+  <li data-k="open db port database port exposed firewall"><a href="/fix/open-db-port/"><b>ฐานข้อมูลต่อจากเน็ตได้</b><span>MySQL, PostgreSQL, Redis, MongoDB</span></a></li>
+  <li data-k="ssh old sha1 mac kex"><a href="/fix/ssh-old/"><b>SSH ยังรับวิธีเข้ารหัสแบบเก่า</b><span>ยังต่อด้วย SHA-1 ได้</span></a></li>
+  <li data-k="smb signing smb signing ntlm relay"><a href="/fix/smb-signing/"><b>แชร์ไฟล์ไม่บังคับเซ็นข้อมูล</b><span>เอาการ login ของพนักงานไปใช้ต่อได้</span></a></li>
+  <li data-k="snmp public community string"><a href="/fix/snmp-public/"><b>SNMP ใช้คำว่า public</b><span>บอกข้อมูลเครื่องให้ทุกคนในวง</span></a></li>
+</ul></div></section>
+<section class="group"><div class="wrap"><div class="lead"><h3>ข้อมูลที่รับเข้ามา</h3><p class="soft">ช่องกรอก ลิงก์ และไฟล์จากผู้ใช้</p></div>
+<ul>
+  <li data-k="sql injection sqli"><a href="/fix/sql-injection/"><b>SQL injection</b><span>พิมพ์คำสั่งเข้าไปในฐานข้อมูลได้</span></a></li>
+  <li data-k="file upload webshell rce"><a href="/fix/file-upload/"><b>อัปโหลดไฟล์ที่รันได้</b><span>ส่งไฟล์เข้ามาแล้วสั่งงานเครื่องได้</span></a></li>
+</ul></div></section>
+<section class="group"><div class="wrap"><div class="lead"><h3>สิทธิ์และกติกาของระบบ</h3><p class="soft">ใครทำอะไรได้ และทำได้กี่ครั้ง</p></div>
+<ul>
+  <li data-k="idor bola access control"><a href="/fix/idor/"><b>เปลี่ยนเลขใน URL แล้วเห็นข้อมูลคนอื่น</b><span>ไม่ได้เช็กว่าเป็นของใคร (IDOR)</span></a></li>
+  <li data-k="role escalation privilege escalation mass assignment admin"><a href="/fix/role-escalation/"><b>ตั้งตัวเองเป็นแอดมินได้</b><span>server เชื่อสิทธิ์ที่ส่งมาในคำขอ</span></a></li>
+  <li data-k="open api broken authentication missing"><a href="/fix/open-api/"><b>API ให้ข้อมูลโดยไม่ต้อง login</b><span>เช็กแค่ที่หน้าเว็บ ไม่ได้เช็กที่ API</span></a></li>
 </ul></div></section>
 <section class="group"><div class="wrap"><div class="lead"><h3>แชตและแชตบอต AI</h3><p class="soft">ข้อความจากลูกค้าและคำตอบของบอต</p></div>
 <ul>
-  <li><a href="/fix/chat-xss/"><b>ฝังโค้ดผ่านข้อความแชต (XSS)</b><span>โค้ดทำงานในจอของคนที่เปิดอ่าน</span></a></li>
-  <li><a href="/fix/prompt-leak/"><b>แชตบอตบอกคำสั่งลับ</b><span>ถามให้ถูกวิธีก็ได้รหัสที่ซ่อนไว้</span></a></li>
+  <li data-k="chat xss cross-site scripting stored"><a href="/fix/chat-xss/"><b>ฝังโค้ดผ่านข้อความแชต (XSS)</b><span>โค้ดทำงานในจอของคนที่เปิดอ่าน</span></a></li>
+  <li data-k="prompt leak llm ai system prompt"><a href="/fix/prompt-leak/"><b>แชตบอตบอกคำสั่งลับ</b><span>ถามให้ถูกวิธีก็ได้รหัสที่ซ่อนไว้</span></a></li>
 </ul></div></section>
 </section>
 </main>

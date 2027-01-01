@@ -100,5 +100,16 @@ const code = [
     apply: ['build ใหม่ แล้ว restart', 'dotnet publish -c Release -o /srv/shop && ' + restart[0]], tested: tried + 'ASP.NET Core 8'}];
 const madeUp = 'ร้านค้า โดเมน และลูกค้าในหน้านี้เป็นเรื่องสมมติ ';
 
-window.SHOP = {host, home, page, notFound, oops, browserError, ngError, apError, iisError, systems, code, site, diff, hush, sendHeaders, serverHeader, madeUp};
+// ลงทะเบียนหัวข้อแบบสั้น: see เขียนเป็นรายการตามลำดับ paths และ respond() คืน bad: true เมื่อเส้นทางนั้นยังมีช่องโหว่
+// line = ข้อความที่ใช้ในส่วนเทียบก่อนและหลัง ถ้าหน้าจำลองเป็นหน้าเว็บ
+const topic = (slug, systems, make) => {
+  (window.TOPICS ??= {})[slug] = Object.assign(P => {
+    const t = make(P), see = o => ({...o, see: Object.fromEntries(t.paths.map((p, i) => [p.path, o.see[i]]))});
+    return {foot: madeUp + P.tested, leaks: /(?!)/g, checks: get => t.paths.map(p => ({name: p.check || p.label, ok: !get(p.path).bad})),
+      compare: {title: 'ผลก่อนและหลัง', text: id => t.paths.map(p => { const r = t.respond(id, p.path); return r.line ?? r.text; }).join('\n\n')},
+      ...t, before: see(t.before), options: t.options.map(see)};
+  }, systems ? {systems} : {});
+};
+
+window.SHOP = {host, home, page, notFound, oops, browserError, ngError, apError, iisError, systems, code, site, diff, hush, sendHeaders, serverHeader, madeUp, topic};
 })();

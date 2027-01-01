@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>ที่เก็บไฟล์บน cloud เปิดให้ทุกคน: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="ที่เก็บไฟล์บน cloud เปิดให้ทุกคน คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=12"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=12">
+<link rel="stylesheet" href="/assets/css/home.css?v=12">
+<link rel="stylesheet" href="/assets/css/lab.css?v=12">
+<link rel="stylesheet" href="/assets/css/style.css?v=12">
+<script defer src="/assets/js/shop.js?v=12"></script>
+<script defer src="/assets/js/lab.js?v=12"></script>
+<script defer src="/assets/js/app.js?v=12"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>ที่เก็บไฟล์<span class="nw">บน cloud</span> เปิดให้ทุกคน</h1>
+      <p>ไฟล์ของลูกค้าอยู่ใน S3, Cloud Storage หรือ Blob Storage ที่ตั้งให้ทุกคนอ่านได้ ไม่ต้องเจาะอะไรเลย แค่รู้ที่อยู่</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กที่เก็บไฟล์ของคุณ</h2>
+      <div class="command"><code>curl -s https://your-bucket.s3.amazonaws.com/</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">&lt;ListBucketResult&gt;
+  &lt;Key&gt;<mark>2026/1001.pdf</mark>&lt;/Key&gt;
+  &lt;Key&gt;<mark>2026/1002.pdf</mark>&lt;/Key&gt;</pre>
+      <p>ถ้าเห็นรายชื่อไฟล์แปลว่าเปิดอยู่ ถ้าได้ AccessDenied แปลว่าดูรายชื่อไม่ได้ แต่ยังต้องลองโหลดไฟล์ตรงๆ ด้วย</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>เปิดสาธารณะไว้ให้หน้าเว็บโชว์รูปสินค้า แล้วเอาไฟล์อื่นมาเก็บรวมกันทีหลัง</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>โหลดเอกสารและข้อมูลส่วนตัวของลูกค้าได้ทั้งหมด</li><li>เจอไฟล์สำรองของฐานข้อมูล</li></ul><p class="soft">มีเครื่องมือที่ไล่หาที่เก็บแบบนี้โดยเดาจากชื่อบริษัท</p></section>
+    <section><h2>แก้ยังไง</h2><p>ปิดสาธารณะทั้งบัญชี แล้วให้ server ออกลิงก์ชั่วคราวเฉพาะคนที่มีสิทธิ์</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/732.html">CWE-732 Incorrect Permission Assignment for Critical Resource</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/">A01 Broken Access Control</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/02-Configuration_and_Deployment_Management_Testing/11-Test_Cloud_Storage">WSTG-CONF-11 Cloud Storage</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="public-bucket"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

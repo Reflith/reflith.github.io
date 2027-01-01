@@ -7,9 +7,11 @@
 .tell{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 48px;align-items:center;padding-block:clamp(150px,24vh,220px) clamp(32px,6vh,60px)}
 .tell p{margin-top:8px;font-size:18px}
 /* หัวข้อ: แต่ละกลุ่มคือชั้นหินหนึ่งชั้น ยิ่งลึกยิ่งกลืนกับพื้น ทั้งแถวกดได้ */
-.topics .head{padding-block:clamp(40px,5vw,72px) 24px}.topics .head p{margin-top:6px}
+.topics .head{padding-block:clamp(40px,5vw,72px) 24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px 48px}.topics .head p{margin-top:6px}
+.find{display:block;width:min(100%,360px);font:600 15px/1.4 var(--head)}.find input{display:block;width:100%;height:48px;margin-top:6px;padding:0 14px;border:1px solid var(--soft);border-radius:8px;background:var(--raised);color:var(--ink);font:400 17px var(--body,inherit)}
+.find input::placeholder{color:var(--soft);opacity:1}.topics .none{flex-basis:100%;margin:0}
 .group{background:color-mix(in oklab,var(--raised) var(--k,100%),var(--bg));border-top:3px solid var(--vuln)}
-.group~.group{border-top:1px solid var(--line)}.group:nth-of-type(2){--k:70%}.group:nth-of-type(3){--k:42%}.group:nth-of-type(n+4){--k:16%}
+.group~.group{border-top:1px solid var(--line)}.group:nth-of-type(2){--k:84%}.group:nth-of-type(3){--k:68%}.group:nth-of-type(4){--k:52%}.group:nth-of-type(5){--k:36%}.group:nth-of-type(n+6){--k:18%}
 .group .wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px clamp(24px,4vw,64px);padding-block:clamp(22px,2.6vw,34px)}
 .group .lead h3{font-size:24px}.group .lead p{margin-top:4px;font-size:15px}
 .group ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px clamp(8px,2vw,28px);margin:-10px -14px;padding:0;list-style:none}
