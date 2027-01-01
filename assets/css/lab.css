@@ -34,8 +34,16 @@ main[data-topic]{display:grid;grid-template-columns:calc(var(--edge) + 148px) mi
 .work{background:var(--panel);padding-inline:var(--edge) clamp(16px,2.6vw,40px)}
 .bench .stage{container-type:inline-size;padding-inline:clamp(16px,2.6vw,40px) var(--edge)}
 .work h1{font-size:clamp(24px,2.3vw,32px)}
+.systems legend{padding:0;font:600 15px/1.4 var(--head);color:var(--soft)}
+.systems div{display:grid;grid-template-columns:repeat(5,1fr);margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--raised)}
+.systems label{position:relative;padding:5px 2px 6px;text-align:center;font:13px/1.3 var(--head);color:var(--soft);cursor:pointer}
+.systems label+label{border-left:1px solid var(--line)}.systems b{display:block;font-size:15px;font-weight:600;color:var(--ink)}
+.systems input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.systems label:hover{background:var(--line)}.systems label:has(:checked){background:var(--ink);color:var(--bg)}.systems label:has(:checked) b{color:var(--bg)}
+.systems label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:-5px}.systems label:has(:checked:focus-visible){outline-color:var(--bg)}
+.work .systems{margin:10px 0 0}
 .work fieldset{border:0;margin:clamp(14px,2.4vh,24px) 0;padding:0}
-.work .btn{margin-bottom:12px}.work .btn.ready{animation:nudge .5s ease-out}
+.work .btn{margin-bottom:12px}.work .console{height:clamp(96px,100svh - 672px,154px)}.work .btn.ready{animation:nudge .5s ease-out}
 @keyframes nudge{40%{transform:scale(1.03)}}
 .bench .stage h2{font-size:clamp(30px,3.6vw,50px);line-height:1.2;margin-top:clamp(4px,1.4vh,14px)}
 .bench .stage .why{font-size:18px;margin-top:4px;min-height:1.65em}

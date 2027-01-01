@@ -18,7 +18,7 @@ function page(path) {
 function topic(name) {
   if (!topics.has(name)) topics.set(name, new Promise((ok, bad) => {
     const s = document.createElement('script');
-    s.src = `/assets/js/topics/${name}.js?v=8`;
+    s.src = `/assets/js/topics/${name}.js?v=9`;
     s.onload = () => ok(window.TOPICS[name]);
     s.onerror = () => { topics.delete(name); bad(new Error(name)); };
     document.head.append(s);
@@ -32,14 +32,18 @@ async function load(path) {
 }
 // ?fix=<วิธีแก้> เปิดหน้าแก้ไขที่ผลลัพธ์ของวิธีนั้นเลย
 const fixOf = url => new URLSearchParams(url.search).get('fix');
-function dropFix() {
-  if (!location.search) return;
-  history.replaceState(history.state, '', location.pathname + location.hash);
+let system = null; // ระบบที่เลือกล่าสุด ใช้ต่อเมื่อไปหัวข้ออื่น จำแค่จนกว่าจะ F5
+function setQuery(change) {
+  const q = new URLSearchParams(location.search);
+  for (const [k, v] of Object.entries(change)) v == null ? q.delete(k) : q.set(k, v);
+  if ('on' in change) system = change.on;
+  const s = q.size ? '?' + q : '';
+  if (s !== location.search) history.replaceState(history.state, '', location.pathname + s + location.hash);
   here = spot(location);
 }
 function mount(data) {
   const lab = document.querySelector('main[data-topic]');
-  if (lab) window.mountLab(lab, data, fixOf(location), dropFix);
+  if (lab) window.mountLab(lab, data, {fix: fixOf(location), on: new URLSearchParams(location.search).get('on') || system, setQuery});
 }
 
 const link = (a, b = new URL(a.href)) => b.origin === location.origin && !a.target && !a.hasAttribute('download') ? b : null;

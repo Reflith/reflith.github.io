@@ -2,9 +2,14 @@
    mountLab(main, หัวข้อ) วาดหน้าใหม่ทุกครั้งที่เข้ามา
    หน้าจอเดียวไม่สลับ: 1 เลือกวิธีแก้, 2 กด Deploy, 3 ดูผล อยากลองวิธีอื่นก็เลือกใหม่แล้ว Deploy ซ้ำ
    ทุกอย่างอยู่ในหน่วยความจำของหน้านี้ F5 แล้วกลับไปจุดที่มีช่องโหว่
+   topic = ฟังก์ชันที่รับระบบที่เลือก (SHOP.systems) แล้วคืนเนื้อหาของหัวข้อสำหรับระบบนั้น
    fix = วิธีแก้จาก ?fix= ใน URL เปิดมาแล้วเห็นผลของวิธีนั้นเลย
-   dropFix = ลบ ?fix= ออกจาก URL เมื่อสิ่งที่เห็นไม่ตรงกับลิงก์แล้ว */
-window.mountLab = (root, T, fix, dropFix) => {
+   on = ระบบจาก ?on= ใน URL
+   setQuery = แก้ ?fix= และ ?on= ใน URL ให้ตรงกับสิ่งที่เห็น */
+window.mountLab = (root, topic, {fix, on, setQuery}) => {
+const systems = window.SHOP.systems, P = systems.find(s => s.id === on) || systems[0], T = topic(P);
+const dropFix = () => setQuery({fix: null});
+setQuery({on: P === systems[0] ? null : P.id});
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
@@ -21,7 +26,8 @@ root.innerHTML = `<nav class="rail" id="rail" data-state="vuln" aria-label="ข�
 <div class="lab"><div class="bench">
 <section class="work" aria-label="แก้ไข">
   <h1>${T.title}</h1>
-  <p class="soft">เลือกวิธีแก้ กด Deploy แล้วดูว่าหน้าเว็บเปลี่ยนไปอย่างไร</p>
+  <fieldset id="systems" class="systems"><legend>ดูตัวอย่างของ</legend><div>${systems.map(s =>
+    `<label><input type="radio" name="system" value="${s.id}" autocomplete="off"${s === P ? ' checked' : ''}><b>${s.name}</b>${s.osName}</label>`).join('')}</div></fieldset>
   <fieldset id="opts"><legend class="step now" id="n1"><i>1</i>เลือกวิธีแก้</legend>${options.map(o =>
     `<label class="option"><input type="radio" name="opt" value="${o.id}" autocomplete="off"><span><b>${o.title}${o.best ? ' <em class="best">แนะนำ</em>' : ''}</b>${o.note}</span><em class="tag"></em></label>`).join('')}</fieldset>
   <h2 class="step" id="n2"><i>2</i>กด Deploy</h2>
@@ -97,7 +103,7 @@ function showResult() {
   $('why').textContent = live ? src.result : src.text;
   T.paths.forEach((p, i) => {
     const r = T.respond(live, p.path), box = $('two').children[i], [level, text] = src.see[p.path];
-    box.querySelector('.url').textContent = r.url || T.host + (r.location || p.path);
+    box.querySelector('.url').textContent = r.url || window.SHOP.host + (r.location || p.path);
     let view;
     if (r.text != null) {
       view = document.createElement('pre'); view.tabIndex = 0; view.setAttribute('aria-label', p.label); view.innerHTML = mark(r.text);
@@ -136,16 +142,16 @@ function choose(id) {
 async function deploy() {
   const o = option(pick), b = $('deploy');
   b.disabled = true; b.classList.remove('ready'); b.textContent = 'กำลัง Deploy';
-  $('opts').disabled = true;
-  for (const c of o.before || []) { add('$ ' + c, 'cmd'); await wait(300); }
-  for (const [cmd, out] of o.run || T.run) { add('$ ' + cmd, 'cmd'); await wait(300); if (out) { add(out); await wait(250); } }
+  $('opts').disabled = $('systems').disabled = true;
+  for (const c of o.before || []) { add(P.prompt + c, 'cmd'); await wait(300); }
+  for (const [cmd, out] of o.run || T.run || P.run) { add(P.prompt + cmd, 'cmd'); await wait(300); if (out) { add(out); await wait(250); } }
   step(3);
   if (innerWidth <= 860) $('stage').scrollIntoView();
   const views = document.querySelectorAll('.view');
   views.forEach(v => v.classList.add('loading')); await wait(650);
   land(); if (live !== fix) dropFix();
   await wait(80); views.forEach(v => v.classList.remove('loading'));
-  $('opts').disabled = false; b.textContent = 'Deploy แล้ว';
+  $('opts').disabled = $('systems').disabled = false; b.textContent = 'Deploy แล้ว';
 }
 
 // แสดงผลของวิธีที่เลือก ใช้ทั้งหลัง Deploy และตอนเปิดจากลิงก์ผลลัพธ์
@@ -188,7 +194,14 @@ $('names').onclick = e => { const b = e.target.closest('button'); if (b) { file 
 $('copy').onclick = e => { const f = option(live).files[file];
   copy(e.currentTarget, f.lines ? f.lines.filter(l => l[0] === '+').map(l => l.slice(1)).join('\n') + '\n' : f.text); };
 document.querySelectorAll('.command button').forEach(b => b.onclick = () => copy(b, b.previousElementSibling.textContent));
-$('share').onclick = e => copy(e.currentTarget, `${location.origin}${location.pathname}?fix=${live}`);
+$('share').onclick = e => copy(e.currentTarget, `${location.origin}${location.pathname}?fix=${live}${P === systems[0] ? '' : '&on=' + P.id}`);
+// เปลี่ยนระบบ: วาดใหม่ทั้งหน้าด้วยเนื้อหาของระบบนั้น ถ้าดูผลอยู่ ให้เห็นผลของวิธีเดียวกันต่อเลย
+$('systems').onchange = e => {
+  const y = scrollY;
+  if (live !== fix) dropFix();
+  window.mountLab(root, topic, {fix: live, on: e.target.value, setQuery});
+  $('systems').querySelector(':checked').focus({preventScroll: true}); scrollTo({top: y, behavior: 'instant'});
+};
 $('reset').onclick = reset;
 $('rail').onclick = e => {
   const a = e.target.closest('a[href]'); if (!a) return;
@@ -198,13 +211,15 @@ $('rail').onclick = e => {
   $(miles[i][1]).scrollIntoView();
   if (i === 0) $('opts').querySelector(':checked, input').focus({preventScroll: true});
 };
-// หน้านี้ถูกสลับออกแล้วให้เลิกฟัง
+// หน้านี้ถูกสลับออกหรือวาดใหม่แล้วให้เลิกฟัง
+root.stop?.();
 const gone = new AbortController();
-const on = (type, f) => addEventListener(type, () => root.isConnected ? f() : gone.abort(), {passive: true, signal: gone.signal});
+root.stop = () => gone.abort();
+const listen = (type, f) => addEventListener(type, () => root.isConnected ? f() : gone.abort(), {passive: true, signal: gone.signal});
 let tick = 0;
-const later = () => { cancelAnimationFrame(tick); tick = requestAnimationFrame(() => root.isConnected && track()); };
-on('scroll', later); on('resize', later);
-for (const t of ['wheel', 'touchmove', 'keydown']) on(t, () => { hold = null; });
+const later = () => { cancelAnimationFrame(tick); tick = requestAnimationFrame(() => root.isConnected && !gone.signal.aborted && track()); };
+listen('scroll', later); listen('resize', later);
+for (const t of ['wheel', 'touchmove', 'keydown']) listen(t, () => { hold = null; });
 
 $('foot').textContent = T.foot;
 showResult(); preview(); track();
