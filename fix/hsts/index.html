@@ -4,21 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>แก้เว็บที่ไม่มี HSTS</title>
-<meta name="description" content="ลองเปิด HSTS 3 วิธี แล้วดูว่าคนดักฟังเห็นอะไรก่อนและหลังในหน้าจำลอง">
+<title>ไม่มี HSTS: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="ไม่มี HSTS คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
 <link rel="icon" href="/assets/img/icon.svg">
-<script src="/assets/js/reflith.js?v=9"></script>
-<link rel="stylesheet" href="/assets/css/reflith.css?v=9">
-<link rel="stylesheet" href="/assets/css/home.css?v=9">
-<link rel="stylesheet" href="/assets/css/lab.css?v=9">
-<link rel="stylesheet" href="/assets/css/style.css?v=9">
-<script defer src="/assets/js/shop.js?v=9"></script>
-<script defer src="/assets/js/lab.js?v=9"></script>
-<script defer src="/assets/js/app.js?v=9"></script>
+<script src="/assets/js/reflith.js?v=10"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=10">
+<link rel="stylesheet" href="/assets/css/home.css?v=10">
+<link rel="stylesheet" href="/assets/css/lab.css?v=10">
+<link rel="stylesheet" href="/assets/css/style.css?v=10">
+<script defer src="/assets/js/shop.js?v=10"></script>
+<script defer src="/assets/js/lab.js?v=10"></script>
+<script defer src="/assets/js/app.js?v=10"></script>
 </head>
 <body>
 <reflith-top plain></reflith-top>
-<main data-topic="hsts"><noscript><p class="wrap section">หน้านี้ต้องเปิด JavaScript</p></noscript></main>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>ไม่มี HSTS</h1>
+      <p>เว็บไม่ได้สั่งให้เบราว์เซอร์ใช้ HTTPS เท่านั้น คนที่พิมพ์ชื่อเว็บเองหรือกดลิงก์ http:// จึงยังส่งข้อมูลแบบไม่เข้ารหัสได้</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>curl -sI https://your-domain.example/</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">HTTP/1.1 200 OK
+Server: nginx
+Content-Type: text/html
+<i class="miss">Strict-Transport-Security</i></pre>
+      <p>เส้นประคือบรรทัดที่ควรมีแต่ไม่เจอ ถ้าผลของเว็บคุณไม่มีบรรทัดนี้ แปลว่ายังไม่เปิด HSTS</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>การมี HTTPS หรือพา HTTP ไป HTTPS ยังไม่พอ เพราะคำขอแรกออกไปแบบ HTTP ก่อนจะถูกพาไป เบราว์เซอร์จะเลิกทำแบบนั้นเมื่อเว็บส่ง header นี้</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>คนใน Wi-Fi เดียวกันอ่านหรือแก้คำขอแรกได้</li><li>ดัก session ไปเข้าระบบแทนลูกค้า ถ้า cookie ไม่ได้ตั้ง Secure</li><li>ใช้ใบรับรองปลอมแล้วหลอกให้กดข้ามคำเตือน</li></ul><p class="soft">คนโจมตีต้องอยู่ระหว่างทาง เช่น Wi-Fi สาธารณะ</p></section>
+    <section><h2>แก้ยังไง</h2><p>พา HTTP ไป HTTPS แล้วส่ง header HSTS เบราว์เซอร์จะจำไว้และเปลี่ยนเป็น HTTPS เองก่อนส่ง</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/319.html">CWE-319 Cleartext Transmission of Sensitive Information</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://owasp.org/Top10/2025/A04_2025-Cryptographic_Failures/">A04 Cryptographic Failures</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/02-Configuration_and_Deployment_Management_Testing/07-Test_HTTP_Strict_Transport_Security/">WSTG-CONF-07 HTTP Strict Transport Security</a></dd></div>
+    <div><dt>มาตรฐาน</dt><dd><a href="https://www.rfc-editor.org/rfc/rfc6797.html">RFC 6797</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="hsts"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
 <footer class="foot"><div class="wrap" id="foot"></div></footer>
 </body>
 </html>

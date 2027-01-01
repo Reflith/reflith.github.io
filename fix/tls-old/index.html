@@ -4,21 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>แก้เว็บที่ยังเปิด TLS 1.0 และ 1.1</title>
-<meta name="description" content="ลองปิด TLS รุ่นเก่า 3 วิธี แล้วดูว่าใครยังต่อได้บ้างในหน้าจำลอง">
+<title>ยังเปิด TLS 1.0 และ 1.1: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="ยังเปิด TLS 1.0 และ 1.1 คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
 <link rel="icon" href="/assets/img/icon.svg">
-<script src="/assets/js/reflith.js?v=9"></script>
-<link rel="stylesheet" href="/assets/css/reflith.css?v=9">
-<link rel="stylesheet" href="/assets/css/home.css?v=9">
-<link rel="stylesheet" href="/assets/css/lab.css?v=9">
-<link rel="stylesheet" href="/assets/css/style.css?v=9">
-<script defer src="/assets/js/shop.js?v=9"></script>
-<script defer src="/assets/js/lab.js?v=9"></script>
-<script defer src="/assets/js/app.js?v=9"></script>
+<script src="/assets/js/reflith.js?v=10"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=10">
+<link rel="stylesheet" href="/assets/css/home.css?v=10">
+<link rel="stylesheet" href="/assets/css/lab.css?v=10">
+<link rel="stylesheet" href="/assets/css/style.css?v=10">
+<script defer src="/assets/js/shop.js?v=10"></script>
+<script defer src="/assets/js/lab.js?v=10"></script>
+<script defer src="/assets/js/app.js?v=10"></script>
 </head>
 <body>
 <reflith-top plain></reflith-top>
-<main data-topic="tls-old"><noscript><p class="wrap section">หน้านี้ต้องเปิด JavaScript</p></noscript></main>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>ยังเปิด TLS 1.0 และ 1.1</h1>
+      <p>server ยังรับการเชื่อมต่อด้วย TLS 1.0 และ 1.1 ซึ่งมาตรฐานสั่งให้เลิกใช้ตั้งแต่ปี 2021</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>openssl s_client -connect your-domain.example:443 -tls1_1 -cipher 'DEFAULT:@SECLEVEL=0' &lt;/dev/null</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">New, TLSv1.0, Cipher is <mark>ECDHE-RSA-AES256-SHA</mark>
+Protocol  : <mark>TLSv1.1</mark></pre>
+      <p>ถ้าขึ้นชื่อ cipher แปลว่ายังเปิดอยู่ ถ้าขึ้น Cipher is (NONE) แปลว่าปิดแล้ว ลองซ้ำด้วย -tls1 เพื่อเช็ก 1.0</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>server รุ่นเก่าเปิดมาให้ตั้งแต่ติดตั้ง หรือมีคนเปิดไว้ให้อุปกรณ์เก่าแล้วไม่ได้ปิด</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>สองรุ่นนี้พึ่ง SHA-1 และ MD5 ซึ่งอ่อนเกินไปแล้ว และใช้การเข้ารหัสแบบใหม่ไม่ได้</li><li>คนที่อยู่ระหว่างทางมีโอกาสบังคับให้ลดลงมาใช้รุ่นเก่า (downgrade)</li></ul><p class="soft">คนโจมตีต้องอยู่ระหว่างทางและลงแรงมาก แต่ไม่มีเหตุผลให้เปิดทิ้งไว้</p></section>
+    <section><h2>แก้ยังไง</h2><p>เปิดเฉพาะ TLS 1.2 และ 1.3 โดยเช็กก่อนว่าไม่มีอุปกรณ์เก่าที่ยังต้องต่อด้วยรุ่นเดิม</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/327.html">CWE-327 Use of a Broken or Risky Cryptographic Algorithm</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://owasp.org/Top10/2025/A04_2025-Cryptographic_Failures/">A04 Cryptographic Failures</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/09-Testing_for_Weak_Cryptography/01-Testing_for_Weak_Transport_Layer_Security/">WSTG-CRYP-01 Weak Transport Layer Security</a></dd></div>
+    <div><dt>มาตรฐาน</dt><dd><a href="https://www.rfc-editor.org/rfc/rfc8996">RFC 8996</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="tls-old"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
 <footer class="foot"><div class="wrap" id="foot"></div></footer>
 </body>
 </html>

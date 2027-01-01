@@ -22,10 +22,10 @@ const head = r => `HTTP/1.1 ${r.status} ${r.reason}\n` + r.headers.map(h => h.jo
 
 // โครงหน้าเหมือนกันทุกหัวข้อ เปลี่ยนแค่ข้อมูลใน TOPICS
 root.innerHTML = `<nav class="rail" id="rail" data-state="vuln" aria-label="ขั้นตอนในหน้านี้"><ol>${miles.map(([name], i) =>
-  `<li><a><i>${i + 1}</i><span>${name}</span></a></li>`).join('')}</ol></nav>
+  `<li><a><i>${i + 1}</i><span>${name}</span></a></li>`).join('')}</ol><p><a href="#brief">อ่านคำอธิบาย</a></p></nav>
 <div class="lab"><div class="bench">
 <section class="work" aria-label="แก้ไข">
-  <h1>${T.title}</h1>
+  <h2 class="name" tabindex="-1">${T.title}</h2>
   <fieldset id="systems" class="systems"><legend>ดูตัวอย่างของ</legend><div>${systems.map(s =>
     `<label><input type="radio" name="system" value="${s.id}" autocomplete="off"${s === P ? ' checked' : ''}><b>${s.name}</b>${s.osName}</label>`).join('')}</div></fieldset>
   <fieldset id="opts"><legend class="step now" id="n1"><i>1</i>เลือกวิธีแก้</legend>${options.map(o =>
@@ -80,16 +80,17 @@ function track() {
   let at = now - 1, fill = at;
   if (live) {
     // จุดอ่านเลื่อนจากขอบบนไปขอบล่างของจอตามการเลื่อน ข้อสุดท้ายที่สั้นจึงไปถึงได้เสมอ
-    const y = scrollY * (1 + innerHeight / Math.max(max, 1)) + 1;
+    const base = root.getBoundingClientRect().top + scrollY;
+    const y = base + (scrollY - base) * (1 + innerHeight / Math.max(max - base, 1)) + 1;
     const tops = miles.slice(3).map(m => $(m[1]).getBoundingClientRect().top + scrollY);
     const n = tops.filter(t => y >= t).length;
-    const from = n ? tops[n - 1] : 0, to = tops[n];
+    const from = n ? tops[n - 1] : base, to = tops[n];
     if (n) at = n + 2;
-    fill = at + (to ? Math.min((y - from) / (to - from), 1) * (n ? 1 : 3 - at) : 0);
+    fill = at + (to ? Math.min(Math.max((y - from) / (to - from), 0), 1) * (n ? 1 : 3 - at) : 0);
   }
   if (hold != null) at = fill = hold;
   $('rail').style.setProperty('--fill', fill / (miles.length - 1));
-  $('rail').querySelectorAll('a').forEach((a, i) => {
+  $('rail').querySelectorAll('li a').forEach((a, i) => {
     if (i < 3 || live) a.href = '#' + miles[i][1]; else a.removeAttribute('href');
     a.classList.toggle('done', i < at);
     if (i === at) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
@@ -204,9 +205,9 @@ $('systems').onchange = e => {
 };
 $('reset').onclick = reset;
 $('rail').onclick = e => {
-  const a = e.target.closest('a[href]'); if (!a) return;
+  const a = e.target.closest('li a[href]'); if (!a) return;
   e.preventDefault();
-  const i = [...$('rail').querySelectorAll('a')].indexOf(a);
+  const i = [...$('rail').querySelectorAll('li a')].indexOf(a);
   if (i > 2 || live) { hold = i; track(); }
   $(miles[i][1]).scrollIntoView();
   if (i === 0) $('opts').querySelector(':checked, input').focus({preventScroll: true});
