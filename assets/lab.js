@@ -15,7 +15,7 @@ const words = {vuln: 'ยังมีช่องโหว่', partial: 'แก
 const icons = {
   ok: ['ผ่าน', 'fixed', 'M6.5 12.5l3.5 3.5 7.5-8', '#fff'],
   bad: ['ยังหลุด', 'vuln', 'M8 8l8 8M16 8l-8 8', '#fff'],
-  warn: ['ต้องระวัง', 'partial', 'M12 6v7M12 17v.1', '#17191c']};
+  warn: ['ต้องระวัง', 'partial', 'M12 6v7M12 17v.1', '#fff']};
 const icon = k => { const [label, color, d, line] = icons[k];
   return `<svg viewBox="0 0 24 24" role="img" aria-label="${label}"><circle cx="12" cy="12" r="12" fill="var(--${color})"/><path d="${d}" fill="none" stroke="${line}" stroke-width="2.6" stroke-linecap="round"/></svg>`; };
 
