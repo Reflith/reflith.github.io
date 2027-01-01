@@ -88,7 +88,7 @@ const diff = name => (s, ...v) => ({name, lines: String.raw(s, ...v).replace(/\\
 
 // ระบบของหัวข้อที่แก้ในโค้ด id อยู่ใน ?on= เหมือนกัน
 const restart = ['sudo systemctl restart shop'];
-const tried = 'โค้ดเป็นตัวอย่างที่ลองรันแล้วกับ ';
+const tried = 'วิธีที่แนะนำลองรันแล้วกับ ';
 const code = [
   {id: 'laravel', name: 'Laravel', osName: 'PHP', prompt: '$ ', run: [['php artisan optimize', 'Caching framework bootstrap, configuration, and metadata.']],
     apply: ['เอาขึ้นเครื่องจริง แล้วสร้าง cache ใหม่', 'php artisan optimize'], tested: tried + 'Laravel 13 บน PHP 8.3'},

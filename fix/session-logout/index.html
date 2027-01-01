@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>logout แล้ว session ยังใช้ได้: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="logout แล้ว session ยังใช้ได้ คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=13"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=13">
+<link rel="stylesheet" href="/assets/css/home.css?v=13">
+<link rel="stylesheet" href="/assets/css/lab.css?v=13">
+<link rel="stylesheet" href="/assets/css/style.css?v=13">
+<script defer src="/assets/js/shop.js?v=13"></script>
+<script defer src="/assets/js/lab.js?v=13"></script>
+<script defer src="/assets/js/app.js?v=13"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>logout แล้ว <span class="nw">session ยังใช้ได้</span></h1>
+      <p>กด logout แล้ว cookie หายไปจากเบราว์เซอร์ แต่ server ไม่ได้ยกเลิก session คนที่เคยได้ cookie ไปจึงใช้ต่อได้</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็กเว็บของคุณ</h2>
+      <div class="command"><code>curl -si -b "session=&lt;ค่าที่คัดลอกไว้ก่อน logout&gt;" https://your-domain.example/account</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่"><mark>HTTP/1.1 200 OK</mark></pre>
+      <p>คัดลอก cookie จากเบราว์เซอร์ กด logout แล้วรันคำสั่งนี้ ถ้ายังได้ 200 แปลว่า session ไม่ได้ถูกลบ ที่ถูกต้องคือ 401 หรือ 302 ไปหน้า login</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>โค้ด logout ลบแค่ cookie หรือใช้ token ที่ server ไม่ได้จดไว้ จึงไม่มีอะไรให้ยกเลิก</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>คนที่ขโมย session ไปแล้วอยู่ต่อได้ ถึงเจ้าของจะ logout</li><li>เครื่องที่ใช้ร่วมกันหรือโปรแกรมที่เก็บ log ไว้ กลายเป็นทางเข้า</li></ul><p class="soft">คนโจมตีต้องได้ cookie ไปก่อน จึงมักมาคู่กับช่องโหว่อื่น</p></section>
+    <section><h2>แก้ยังไง</h2><p>ลบ session ที่ server ทุกครั้งที่ logout เปลี่ยนรหัสผ่าน หรือปิดบัญชี</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/613.html">CWE-613 Insufficient Session Expiration</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A07_2025-Authentication_Failures/">A07 Authentication Failures</a></dd></div>
+    <div><dt>วิธีทดสอบ (OWASP WSTG 4.2)</dt><dd><a href="https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/06-Session_Management_Testing/06-Testing_for_Logout_Functionality">WSTG-SESS-06 Logout Functionality</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="session-logout"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>

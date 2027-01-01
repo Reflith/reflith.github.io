@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>ปลอม JWT ได้: คำอธิบายและวิธีแก้</title>
+<meta name="description" content="ปลอม JWT ได้ คืออะไร เสี่ยงยังไง เช็กยังไง และลองแก้ 3 วิธีในหน้าจำลอง">
+<link rel="icon" href="/assets/img/icon.svg">
+<script src="/assets/js/reflith.js?v=13"></script>
+<link rel="stylesheet" href="/assets/css/reflith.css?v=13">
+<link rel="stylesheet" href="/assets/css/home.css?v=13">
+<link rel="stylesheet" href="/assets/css/lab.css?v=13">
+<link rel="stylesheet" href="/assets/css/style.css?v=13">
+<script defer src="/assets/js/shop.js?v=13"></script>
+<script defer src="/assets/js/lab.js?v=13"></script>
+<script defer src="/assets/js/app.js?v=13"></script>
+</head>
+<body>
+<reflith-top plain></reflith-top>
+<main class="fix">
+<article class="brief" id="brief">
+  <div class="intro">
+    <section class="say"><h1>ปลอม JWT ได้</h1>
+      <p>JWT เชื่อถือได้เพราะลายเซ็น ถ้ากุญแจที่ใช้เซ็นเดาง่าย ใครที่มี token ของตัวเองก็สร้าง token ใหม่เป็นแอดมินได้</p>
+      <a class="btn" href="#lab">เข้าทดสอบการแก้ไข</a></section>
+    <section class="stage proof" data-state="vuln"><reflith-strata></reflith-strata>
+      <h2>เช็ก token ของคุณ</h2>
+      <div class="command"><code>hashcat -a 0 -m 16500 token.txt wordlist.txt</code><button type="button">คัดลอก</button></div>
+      <pre class="output" aria-label="ตัวอย่างผลของเว็บที่มีช่องโหว่">eyJhbGciOiJIUzI1NiJ9…:<mark>clay-shop-jwt-secret-key-change-me-2026</mark></pre>
+      <p>ใช้กับ token ของระบบคุณเองเท่านั้น ถ้าเจอกุญแจในรายการคำ แปลว่าเดาได้ เช็กด้วยว่า token ที่แก้ตัวท้ายไป 1 ตัวต้องได้ 401</p></section>
+  </div>
+  <div class="facts">
+    <section><h2>เกิดจากอะไร</h2><p>คัดลอกกุญแจจากตัวอย่างในเน็ต หรือใส่กุญแจไว้ในโค้ดแล้วใช้ค่าเดียวกันทุกเครื่อง</p></section>
+    <section><h2>คนโจมตีเอาไปทำอะไร</h2><ul><li>เปลี่ยนตัวเองเป็นแอดมินหรือเป็นลูกค้าคนไหนก็ได้</li><li>การเดาทำในเครื่องคนโจมตี server จึงไม่เห็นอะไรผิดปกติใน log</li></ul></section>
+    <section><h2>แก้ยังไง</h2><p>สร้างกุญแจด้วยการสุ่มอย่างน้อย 32 byte เก็บไว้นอกโค้ด และระบุวิธีเซ็นที่ยอมรับไว้ตายตัว</p></section>
+  </div>
+  <dl class="refs" aria-label="อ้างอิง">
+    <div><dt>CWE</dt><dd><a href="https://cwe.mitre.org/data/definitions/347.html">CWE-347 Improper Verification of Cryptographic Signature</a></dd></div>
+    <div><dt>OWASP Top 10:2025</dt><dd><a href="https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/">A04 Cryptographic Failures</a></dd></div>
+    <div><dt>วิธีแก้ที่แนะนำ</dt><dd><a href="https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html">JSON Web Token</a></dd></div>
+  </dl>
+</article>
+<div id="lab" data-topic="jwt-weak"><noscript><p class="wrap section">ส่วนทดสอบการแก้ไขต้องเปิด JavaScript</p></noscript></div>
+</main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+</body>
+</html>
